@@ -1,7 +1,7 @@
 import {ID,sceneConfig,saveSceneConfig} from './store.mjs';
 import {find} from './refs.mjs';
 import {facingAngle} from './core/geometry.mjs';
-import {figureOptions,stageLayout,rowLayout,depthPatch,sizePatch,coverPosition,missingCast,effectiveStage,vpAnchors,FIGURE_DEFAULTS} from './core/perspective.mjs';
+import {figureOptions,stageLayout,rowLayout,depthPatch,sizePatch,coverPosition,missingCast,effectiveStage,vpAnchors,boxPatch,fullToken,FIGURE_DEFAULTS} from './core/perspective.mjs';
 import {normalizeSceneConfig} from './core/schema.mjs';
 import {figureMetrics} from './core/metrics.mjs';
 import {metricsOf,ensureMetrics} from './metrics.mjs';
@@ -16,6 +16,11 @@ const managed=scene=>!!sceneConfig(scene);
 /** Imagen de una ficha (documento de token o actor) y sus medidas reales (pies y parte visible) o, si aún no se midieron, las estándar. */
 const srcOf=t=>t?.texture?.src??t?._source?.texture?.src??t?.prototypeToken?.texture?.src;
 const figOpts=src=>figureMetrics(FIGURE_DEFAULTS,metricsOf(src));
+/** El cuadro de selección no crece con la figura: se queda en una casilla a los pies y la imagen se escala (core/perspective boxPatch). */
+const unitOf=scene=>scene.grid?.size||100;
+const srcTok=t=>t._source??t;
+const full=(scene,t,o)=>fullToken(srcTok(t),unitOf(scene),o);
+const boxed=(scene,p,o,t)=>boxPatch(p,unitOf(scene),o,Math.sign(srcTok(t??{}).texture?.scaleX??1)||1);
 /** Solo las fichas colocadas por la barra (o de actores de la lista) reciben el tamaño inicial al crearse. */
 const isCast=(scene,token)=>{
  if(token.getFlag?.(ID,'placed')||token._source?.flags?.[ID]?.placed)return true;
@@ -37,7 +42,7 @@ export async function placeActors(scene,actors){
  const b=visibleBounds(scene),pos=stage?stageLayout(scene,pending.length,scene.tokens.size,o.tokenPixels,stage,b,undefined,per):rowLayout(scene,pending.length,scene.tokens.size,o.tokenPixels,b);
  const docs=[];
  for(let i=0;i<pending.length;i++){
-  const t=await pending[i].getTokenDocument({...pos[i],lockRotation:o.lockRotation,flags:{...foreignFlags(),[ID]:{placed:true}}});docs.push(t.toObject());
+  const proto=pending[i].prototypeToken;const t=await pending[i].getTokenDocument({...boxed(scene,pos[i],per[i],proto),lockRotation:o.lockRotation,flags:{...foreignFlags(),[ID]:{placed:true}}});docs.push(t.toObject());
  }
  await scene.createEmbeddedDocuments('Token',docs);return docs.length;
 }
@@ -64,7 +69,7 @@ export function targetTokens(scene,target){
 export async function resizeTokens(scene,target,pixels){
  if(!activeGM())return 0;const o=options(),stage=o.depthScale?stageOf(scene):null;
  const tokens=targetTokens(scene,target);await ensureMetrics(tokens.map(srcOf));
- const ch=tokens.map(t=>({_id:t.id,...sizePatch(scene,{x:t._source.x,y:t._source.y,width:t._source.width,height:t._source.height},pixels,stage,figOpts(srcOf(t)))}));
+ const ch=tokens.map(t=>{const o=figOpts(srcOf(t));return {_id:t.id,...boxed(scene,sizePatch(scene,full(scene,t,o),pixels,stage,o),o,t)};});
  if(ch.length)await scene.updateEmbeddedDocuments('Token',ch,{mrdDepth:true,animate:false});return ch.length;
 }
 export const resizeFigures=(scene,selectedOnly=false)=>resizeTokens(scene,selectedOnly?'selected':'all',options().tokenPixels);
@@ -110,7 +115,7 @@ export function registerFigureHooks(){
   token.updateSource({lockRotation:o.lockRotation});
   const stage=o.depthScale?stageOf(scene):null;if(!stage||token._source.flags?.[ID]?.placed||!isCast(scene,token))return;
   const unit=scene.grid.size||100,n=Math.min(o.tokenPixels,scene.height,scene.width)/unit;
-  token.updateSource(depthPatch(scene,{width:n,height:n,x:token.x,y:token.y},o.tokenPixels,stage,{},figOpts(srcOf(token))));
+  const fo=figOpts(srcOf(token));token.updateSource(boxed(scene,depthPatch(scene,{width:n,height:n,x:token.x,y:token.y},o.tokenPixels,stage,{},fo),fo,token));
  });
  // Al arrastrar una figura hacia el fondo se empequeñece; hacia el frente, crece. En v13 el movimiento fija width/height durante
  // la propia actualización, así que el reajuste es una segunda actualización, hecha por quien movió la ficha.
@@ -119,8 +124,9 @@ export function registerFigureHooks(){
   const scene=token.parent,stage=options().depthScale?stageOf(scene):null;
   if(!stage)return;
   // token.x/y puede ir por detrás (posición animada): la destino está en el cambio y en _source.
-  const patch=depthPatch(scene,token,options().tokenPixels,stage,{x:ch.x??token._source.x,y:ch.y??token._source.y},figOpts(srcOf(token)));
-  if(Math.abs(patch.width-token._source.width)<.01&&Math.abs(patch.sort-(token._source.sort??0))<2)return;
+  const o=figOpts(srcOf(token)),src=token._source,cur={...src,x:ch.x??src.x,y:ch.y??src.y};
+  const patch=boxed(scene,depthPatch(scene,full(scene,cur,o),options().tokenPixels,stage,{},o),o,token);
+  if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs(patch.sort-(src.sort??0))<2)return;
   token.update(patch,{mrdDepth:true,animate:false}).catch(e=>console.warn(`${ID} | reajuste por profundidad`,e));
  });
  // Las medidas reales de las imágenes se leen antes de hacer falta: al cargar la escena (fichas y reparto) y al crear una ficha.

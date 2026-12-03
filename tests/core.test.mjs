@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {sizePatch,figureSize,stageLayout,depthPatch,rowLayout,coverPosition,figureOptions,missingCast,isExplicitResize,FIGURE_DEFAULTS,effectiveStage,vpAnchors,refScale,eyeFromRef,vpFromBox,derivedVp,calibrate,EYE_MIN,EYE_MAX,defaultSilhouettes} from '../js/core/perspective.mjs';
+import {sizePatch,figureSize,stageLayout,depthPatch,rowLayout,coverPosition,figureOptions,missingCast,isExplicitResize,FIGURE_DEFAULTS,effectiveStage,vpAnchors,refScale,eyeFromRef,vpFromBox,derivedVp,calibrate,EYE_MIN,EYE_MAX,defaultSilhouettes,boxPatch,fullToken} from '../js/core/perspective.mjs';
 import {alphaMetrics,figureMetrics} from '../js/core/metrics.mjs';
 import {crossfadeGain,crossfadePlan,audioVolume,fadeMs,ambientFor,soundKey,baseName} from '../js/core/crossfade.mjs';
 import {clampPos,previewPlace,panelSide,facingAngle} from '../js/core/geometry.mjs';
@@ -377,4 +377,16 @@ test('imágenes: centro y cuadrantes dentro del área visible, con su proporció
  const c=imageRect(2,b,'c');assert.ok(Math.abs(c.x+c.width/2-(b.x+800))<=1&&Math.abs(c.y+c.height/2-(b.y+450))<=1);
  const tl=imageRect(1,b,'tl'),br=imageRect(1,b,'br');assert.ok(tl.x+tl.width<=b.x+800&&tl.y+tl.height<=b.y+450&&br.x>=b.x+800&&br.y>=b.y+450);
  assert.ok(imageRect(1,b,'raro').x===imageRect(1,b,'c').x);
+});
+
+test('cuadro fijo: la figura crece en la imagen, el cuadro se queda en una casilla con los pies abajo, y se deshace sin deriva',()=>{
+ const o={...FIGURE_DEFAULTS,foot:.04},unit=160,p={x:1000,y:400,width:500/160,height:500/160,sort:880};
+ const b=boxPatch(p,unit,o,-1),feet=400+500*(1-.04);
+ assert.equal(b.width,1);assert.equal(b.height,1);assert.ok(Math.abs(b.y+160-feet)<1e-9);assert.ok(Math.abs(b.x+80-1250)<1e-9);
+ assert.ok(Math.abs(b.texture.scaleY-500/160)<1e-9);assert.ok(b.texture.scaleX<0);
+ const f=fullToken(b,unit,o);for(const k of ['x','y','width','height'])assert.ok(Math.abs(f[k]-p[k])<1e-9,k);
+ // una ficha sin cuadro fijo (escala 1, ancla .5) se lee igual que antes
+ const g=fullToken({x:10,y:20,width:2,height:2,texture:{}},100,o);assert.deepEqual(g,{x:10,y:20,width:2,height:2});
+ // figura más pequeña que una casilla: el cuadro es la figura
+ const c=boxPatch({x:0,y:0,width:.5,height:.5},100,o);assert.equal(c.width,.5);assert.equal(c.texture.scaleY,1);assert.ok(Math.abs(c.texture.anchorY-(.96-.5))<1e-9);
 });

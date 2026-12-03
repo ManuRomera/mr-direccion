@@ -112,6 +112,19 @@ export function depthPatch(scene,token,pixels,stage,pos={},o=FIGURE_DEFAULTS){
  const size=figureSize(stage,feet,scene.height,pixels,scene.width,o,clamp(cx/scene.width,0,1));
  return {width:size/unit,height:size/unit,x:cx-size/2,y:feet-size*(1-o.foot),sort:Math.round(feet)};
 }
+/** Cuadro fijo: la ficha conserva un cuadro de selección de una casilla (o menos, si la figura es más pequeña) con la línea de los pies en su borde de abajo,
+ *  y el tamaño de la figura va en la escala de su imagen (`texture.scaleX/Y` y `anchorY`). `p` = parche a tamaño completo {x,y,width,height,…} en casillas;
+ *  `mirror` conserva el volteo horizontal de la imagen (−1). */
+export function boxPatch(p,unit,o=FIGURE_DEFAULTS,mirror=1){
+ const S=p.width*unit,b=Math.min(S,unit),s=S/b,cx=p.x+S/2,feet=p.y+S*(1-o.foot);
+ return {...p,x:cx-b/2,y:feet-b,width:b/unit,height:b/unit,texture:{scaleX:(mirror<0?-1:1)*s,scaleY:s,anchorX:.5,anchorY:(1-o.foot)-b/(2*S)}};
+}
+/** Al revés: la figura a tamaño completo de una ficha (con cuadro fijo o sin él), para recalcular su tamaño. `t` = {x,y,width,height,texture}. */
+export function fullToken(t,unit,o=FIGURE_DEFAULTS){
+ const bw=t.width*unit,bh=t.height*unit,s=Math.abs(t.texture?.scaleY??1)||1,a=t.texture?.anchorY??.5,S=bh*s;
+ const cx=t.x+bw/2,feet=t.y+bh/2+((1-o.foot)-a)*S;
+ return {x:cx-S/2,y:feet-S*(1-o.foot),width:S/unit,height:S/unit};
+}
 /** Sin datos de suelo: fila de figuras al pie de la escena. */
 export function rowLayout(scene,count,start=0,pixels=360,bounds={x:0,y:0,width:scene.width,height:scene.height}){
  const unit=scene.grid?.size||100,size=Math.min(clamp(pixels,60,900),bounds.width,bounds.height);
