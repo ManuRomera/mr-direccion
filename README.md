@@ -96,7 +96,7 @@ En Foundry: **Módulos de complemento → Instalar módulo** y pega el manifest:
 https://github.com/ManuRomera/mr-direccion/releases/latest/download/module.json
 ```
 
-Funciona con **cualquier sistema** (probado con Cairn, dnd5e, Legend in the Mist y Mothership en Foundry v13). Actívalo en tu mundo: aparece la barra, solo para el GM.
+Funciona con **cualquier sistema** (probado con Cairn, dnd5e, Legend in the Mist y Mothership en Foundry v13 y v14). Actívalo en tu mundo: aparece la barra, solo para el GM.
 
 ### 🧭 Crea tu paquete en 10 minutos
 
@@ -221,7 +221,7 @@ In Foundry: **Add-on Modules → Install Module** and paste the manifest:
 https://github.com/ManuRomera/mr-direccion/releases/latest/download/module.json
 ```
 
-Works with **any system** (tested with Cairn, dnd5e, Legend in the Mist and Mothership on Foundry v13). Enable it in your world: the bar appears, GM only.
+Works with **any system** (tested with Cairn, dnd5e, Legend in the Mist and Mothership on Foundry v13 and v14). Enable it in your world: the bar appears, GM only.
 
 ### 🧭 Your pack in 10 minutes
 

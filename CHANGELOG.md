@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.13.1 (2026-12-05)
+- **Verificado en Foundry v14.** Comprobado en v14 y declarado en el manifiesto (`verified: 14`): Foundry ya no lo marca como no verificado.
+- **Verified on Foundry v14.** Checked on v14 and declared in the manifest (`verified: 14`): Foundry no longer flags it as unverified.
+
 ## 0.13.0 (2026-12-03)
 - **El cuadro de selección ya no crece con la figura.** Al colocar, redimensionar o mover una figura por la perspectiva, su ficha conserva un cuadro de una casilla (o menor, si la figura es más pequeña) con la línea de los pies en su borde de abajo, y el tamaño va en la escala de la imagen. Las figuras se ven igual de grandes, pero se seleccionan y se arrastran por los pies, sin cuadros enormes que tapan la escena. Las fichas que ya estaban se pasan al nuevo modo la próxima vez que se muevan o se redimensionen; el volteo horizontal de la imagen se conserva.
 - **The selection box no longer grows with the figure.** When a figure is placed, resized or moved along the perspective, its token keeps a one-square box (or smaller, if the figure is smaller) with the feet line on its bottom edge, and the size goes into the image scale. Figures look just as big, but you select and drag them by the feet, with no huge boxes covering the scene. Tokens already on the scene switch to the new mode the next time they are moved or resized; a horizontally flipped image stays flipped.
