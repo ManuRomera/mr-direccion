@@ -49,6 +49,8 @@
  "MRDIR.Pos_bl": "Abajo a la izquierda",
  "MRDIR.Pos_br": "Abajo a la derecha",
  "MRDIR.Ed.Images": "Imágenes",
+ "MRDIR.Ed.ImageGroup": "Grupo",
+ "MRDIR.Ed.ImageGroupTip": "Las imágenes con el mismo grupo salen juntas y plegables en la barra (p. ej. «Portadas», «Pistas», «Mapas»). Al elegirlas en el explorador, el grupo es el nombre de su carpeta.",
  "MRDIR.Ed.DropImages": "Arrastra páginas de imagen, diarios, actores o archivos",
  "MRDIR.Ed.ImagesHint": "Para cosas que pasan en la escena y no merecen una escena propia. Desde la barra (botón de imagen) se ponen en la pantalla como baldosa, en el centro o en un cuadrante.",
  "MRDIR.Notes": "Notas del GM",

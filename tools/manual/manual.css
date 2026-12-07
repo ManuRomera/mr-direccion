@@ -1,0 +1,47 @@
+/* Manual de MR- Dirección: A4, papel a sangre (el fondo cubre toda la página), portada oscura con el banner. */
+@page{size:A4;margin:0}
+html{background:#f6efe2}
+body{margin:0;font:10.6pt/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#2a1f2c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:#8a2f4a;text-decoration:none;border-bottom:1px dotted #8a2f4a}
+code{font:9.5pt Menlo,Consolas,monospace;background:#ebe0cc;padding:0 3px;border-radius:3px;word-break:break-all}
+.cover{height:297mm;box-sizing:border-box;background:#1d1621;color:#f4e9d2;padding:0;position:relative;overflow:hidden;break-after:page}
+.cover .banner{width:100%;display:block}
+.cover .logo{width:52mm;margin:22mm auto 0;display:block}
+.cover .t{font:700 34pt Georgia,serif;text-align:center;margin:10mm 0 0;color:#e0bd83;letter-spacing:.02em}
+.cover .st{text-align:center;font:italic 17pt Georgia,serif;margin:4mm 0 0}
+.cover .ver{text-align:center;margin:10mm 0 0;font-size:11pt;color:#cdbf9f}
+.cover .cr{position:absolute;bottom:14mm;left:0;right:0;text-align:center;font-size:9pt;color:#a99b80;padding:0 20mm}
+section{break-before:page;padding:16mm 17mm 17mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body{counter-reset:sec}
+.sec{counter-increment:sec}
+.sec h1::before{content:counter(sec);display:inline-block;min-width:10mm;height:10mm;line-height:10mm;text-align:center;border-radius:50%;background:#6f2a3f;color:#f4e9d2;font-size:13pt;flex:none}
+.up{float:right;font-size:8.5pt;border:0;color:#8a6a3a;margin-top:1mm}
+.cover+section{break-before:auto}
+h1{font:700 21pt Georgia,serif;color:#6f2a3f;margin:0 0 2mm;padding-bottom:2mm;border-bottom:2px solid #caa66b;display:flex;align-items:baseline;gap:4mm}
+h1 .n{display:inline-block;min-width:10mm;height:10mm;line-height:10mm;text-align:center;border-radius:50%;background:#6f2a3f;color:#f4e9d2;font-size:13pt}
+h2{font:700 13.5pt Georgia,serif;color:#6f2a3f;margin:6mm 0 2mm;break-after:avoid}
+.kws{margin:0 0 4mm;font-size:8.5pt;color:#8a6a3a;letter-spacing:.02em}
+.kws::before{content:"🔑 "}
+p{margin:0 0 3mm}
+ul,ol{margin:0 0 4mm;padding-left:7mm}
+li{margin:0 0 1.6mm}
+ol.steps{list-style:none;counter-reset:s;padding-left:0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:10mm;min-height:7mm}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:7mm;height:7mm;line-height:7mm;text-align:center;border-radius:50%;background:#caa66b;color:#2a1f2c;font-weight:700;font-size:9.5pt}
+.tip{background:#efe3c9;border-left:4px solid #caa66b;padding:3mm 4mm;margin:3mm 0 5mm;border-radius:0 6px 6px 0;break-inside:avoid}
+.tip::before{content:"💡 ";}
+figure{margin:3mm 0 5mm;break-inside:avoid;text-align:center}
+figure img{max-width:100%;max-height:128mm;border-radius:6px;box-shadow:0 1.5mm 4mm rgba(0,0,0,.25)}
+figure.marcadores img,figure.carpetas img{max-height:120mm}
+figcaption{font-size:8.8pt;color:#6b5a4a;margin-top:2mm;font-style:italic}
+.toc h1,.kw h1{border-color:#caa66b}
+.toc ol{list-style:none;padding:0;margin:2mm 0 0;columns:1}
+.toc li{margin:0 0 2.2mm;break-inside:avoid}
+.toc li>a:first-child{display:flex;align-items:center;gap:3mm;font:700 12pt Georgia,serif;color:#2a1f2c;border:0}
+.toc .n{display:inline-block;width:7.5mm;height:7.5mm;line-height:7.5mm;text-align:center;border-radius:50%;background:#6f2a3f;color:#f4e9d2;font:700 9.5pt "Helvetica Neue",Arial,sans-serif}
+.toc a.sub{display:inline-block;margin:.6mm 0 0 10.5mm;font-size:9pt;border:0;color:#8a2f4a}
+.toc a.sub+a.sub::before{content:"·";margin:0 2mm 0 -8.5mm;color:#a99b80}
+.kw ul{columns:2;column-gap:8mm;list-style:none;padding:0;font-size:9.4pt}
+.kw li{break-inside:avoid;margin-bottom:1.8mm}
+.cover h1.t{display:block;border:0;padding:0;text-align:center}
+.toc .n{display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none}

@@ -88,6 +88,10 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 
 <p align="center"><img src="docs/img/editor.webp" alt="El editor del GM" width="100%"></p>
 
+### 📘 Manual paso a paso
+
+[**Manual en PDF**](https://github.com/ManuRomera/mr-direccion/raw/main/docs/manual/MR-Direccion-manual-es.pdf) (26 páginas): cada parte del módulo con pasos numerados y capturas, índice con enlaces, marcadores y **palabras clave** para ir directo al tema. También en [inglés](https://github.com/ManuRomera/mr-direccion/raw/main/docs/manual/MR-Direccion-manual-en.pdf).
+
 ### ⚡ Instalar
 
 En Foundry: **Módulos de complemento → Instalar módulo** y pega el manifest:
@@ -212,6 +216,10 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 </table>
 
 <p align="center"><img src="docs/img/editor-en.webp" alt="The GM editor" width="100%"></p>
+
+### 📘 Step-by-step guide
+
+[**PDF guide**](https://github.com/ManuRomera/mr-direccion/raw/main/docs/manual/MR-Direccion-manual-en.pdf) (26 pages): every part of the module with numbered steps and screenshots, a linked table of contents, PDF bookmarks and **keywords** to jump straight to a topic. Also in [Spanish](https://github.com/ManuRomera/mr-direccion/raw/main/docs/manual/MR-Direccion-manual-es.pdf).
 
 ### ⚡ Install
 

@@ -364,3 +364,14 @@
 .mrd-multipick .mrd-multirow{display:flex;gap:6px;align-items:center}.mrd-multipick .mrd-multirow output{flex:1;font-weight:600}
 .mrd-multipick .mrd-multirow button{flex:0 0 auto;width:auto}
 .mrd-multipick li.file.picked{outline:2px solid #caa66b;outline-offset:-2px;background:rgba(202,166,107,.22)}
+/* Menú de escenas como árbol de carpetas: la de primer nivel hace de acto plegable */
+#mr-direccion-bar .mrd-scene-group .mrd-scene-group{margin-left:10px}
+#mr-direccion-bar .mrd-scene-group>summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mr-direccion-bar .mrd-scene-group.is-act>summary{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--mrd-gold);opacity:1;border-top:1px solid rgba(202,166,107,.2);margin-top:4px}
+#mr-direccion-bar .mrd-scene-group.is-act:first-of-type>summary{border-top:0;margin-top:0}
+/* Imágenes agrupadas */
+#mr-direccion-bar .mrd-img-group>summary{cursor:pointer;font-size:11px;font-weight:600;color:var(--mrd-gold);padding:4px 2px;list-style:none}
+#mr-direccion-bar .mrd-img-group>summary::-webkit-details-marker{display:none}
+#mr-direccion-bar .mrd-img-group>summary::before{content:'▸ '}#mr-direccion-bar .mrd-img-group[open]>summary::before{content:'▾ '}
+#mr-direccion-bar .mrd-img-group>summary small{opacity:.6;font-weight:400;margin-left:4px}
+.mrd-editor .mrd-images .mrd-row{grid-template-columns:minmax(110px,1fr) minmax(180px,2fr) minmax(90px,.8fr) auto auto}

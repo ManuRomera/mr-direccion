@@ -1,5 +1,15 @@
 # Cambios · Changelog
 
+## 0.14.0 (2026-12-07)
+- **Escenas organizadas como en Foundry, con actos plegables:** el menú de escenas de la barra copia el árbol de carpetas de escenas de Foundry. Cada carpeta de primer nivel es un **acto** plegable que lleva primero sus escenas sueltas y después sus subcarpetas, también plegables. Antes, la carpeta de primer nivel salía dos veces (sus escenas sueltas arriba y sus subcarpetas abajo) y no se podía plegar. Para reorganizar, basta con mover carpetas en la pestaña Escenas de Foundry. El buscador también encuentra por nombre de carpeta y funciona a cualquier profundidad.
+- **Corregido:** en el editor, al filtrar escenas, elegir una y borrar el texto, la lista no volvía a mostrarlas todas hasta cerrar el editor.
+- **Grupos de imágenes:** cada imagen de escena puede llevar un **grupo** («Mapas», «Pistas», «Portadas»…). En la barra, cada grupo sale plegado aparte y se abre solo si tiene una imagen puesta. Al elegirlas en el explorador, el grupo es el nombre de su carpeta.
+- **Manual paso a paso en PDF**, en español y en inglés (`docs/manual/`): índice con enlaces, marcadores del PDF, pasos numerados con capturas, preguntas frecuentes y un índice de **palabras clave** que lleva directo a cada tema. Se regenera con `tools/manual/build.py`.
+- **Scenes organised as in Foundry, with collapsible acts:** the bar’s scene menu mirrors Foundry’s scene folder tree. Every top-level folder is a collapsible **act** holding first its loose scenes, then its subfolders, also collapsible. Before, the top-level folder appeared twice (its loose scenes above, its subfolders below) and could not be folded. To reorganise, just move folders in Foundry’s Scenes tab. The search also matches folder names and works at any depth.
+- **Fixed:** in the editor, after filtering scenes, picking one and clearing the text, the list did not show them all again until the editor was closed.
+- **Image groups:** each scene image can have a **group** (“Maps”, “Clues”, “Covers”…). In the bar, each group is folded separately and opens on its own when one of its images is on screen. When chosen in the file browser, the group is the folder name.
+- **Step-by-step PDF guide** in Spanish and English (`docs/manual/`): linked contents, PDF bookmarks, numbered steps with screenshots, FAQ and a **keyword** index that jumps straight to each topic. Rebuilt with `tools/manual/build.py`.
+
 ## 0.13.1 (2026-12-05)
 - **Verificado en Foundry v14.** Comprobado en v14 y declarado en el manifiesto (`verified: 14`): Foundry ya no lo marca como no verificado.
 - **Verified on Foundry v14.** Checked on v14 and declared in the manifest (`verified: 14`): Foundry no longer flags it as unverified.

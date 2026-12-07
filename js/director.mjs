@@ -128,7 +128,7 @@ async function toggleHidden(arg){
  if(set.has(id))set.delete(id);else set.add(id);
  await game.settings.set(ID,'hidden',{scenes:[...h.scenes],folders:[...h.folders]});refresh();return true;
 }
-let openGroups=new Set(),filterText='';
+let openGroups=new Set(),openImgGroups=new Set(),filterText='';
 /** Menú de escenas: agrupado por carpeta (la carpeta de la escena actual, resaltada y abierta), con buscador y con opción de ocultar escenas o carpetas. */
 function sceneMenu(list,sel){
  const hid=hiddenSet(),showHid=!!game.settings.get(ID,'showHiddenScenes');
@@ -136,28 +136,27 @@ function sceneMenu(list,sel){
  const item=s=>{const off=isHidden(s,hid);return `<div class="mrd-scene-row ${off?'is-hidden':''}"><button type="button" role="option" class="mrd-scene-item ${s.id===sel.id?'is-current':''}" aria-selected="${s.id===sel.id}" data-mrd-action="view" data-mrd-arg="${s.id}" data-thumb="${E(sceneConfig(s)?.thumb||s.thumb||s.background?.src||'')}">${E(s.name)}</button>${hideBtn('scene',s.id,off)}</div>`;};
  const visible=list.filter(x=>x.scene.id===sel.id||showHid||!isHidden(x.scene,hid));
  const hiddenCount=list.filter(x=>isHidden(x.scene,hid)).length;
- const groups=new Map();
- for(const {scene:s} of visible){const k=s.folder?.id??'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}
- // Carpeta raíz (p. ej. el capítulo) como encabezado; la carpeta propia, plegable
- let head=null;
- const group=([k,ss])=>{const f=game.folders.get(k),root=f?(f.ancestors?.at(-1)??f):null,top=root&&root!==f?root:null,here=ss.some(s=>s.id===sel.id);
-  const h=top&&top.name!==head?`<p class="mrd-scene-chapter ${here||visible.some(x=>x.scene.id===sel.id&&folderIds(x.scene).includes(top.id))?'is-current':''}"><span>${E(top.name)}</span>${hideBtn('folder',top.id,hid.folders.has(top.id))}</p>`:'';if(top)head=top.name;
-  const off=f&&hid.folders.has(f.id);
-  return h+`<details class="mrd-scene-group ${here?'is-current':''} ${off?'is-hidden':''}" data-folder="${E(k)}" ${here||openGroups.has(k)?'open':''}><summary>${E(f?.name??L('NoFolder'))}<small>${ss.length}</small>${f?hideBtn('folder',f.id,off):''}</summary>${ss.map(item).join('')}</details>`;};
- const tools=groups.size>=2||hiddenCount?`<div class="mrd-scene-tools"><input type="search" class="mrd-scene-filter" placeholder="${E(L('FilterScenes'))}" aria-label="${E(L('FilterScenes'))}" value="${E(filterText)}">${hiddenCount?`<button type="button" class="mrd-btn mrd-icon mrd-show-hidden" data-mrd-action="toggle-hidden" data-mrd-arg="" aria-pressed="${showHid}" title="${E(L('ShowHidden',{n:hiddenCount}))}" aria-label="${E(L('ShowHidden',{n:hiddenCount}))}"><i class="fa-solid fa-eye${showHid?'':'-slash'}" aria-hidden="true"></i><small>${hiddenCount}</small></button>`:''}</div>`:'';
- const body=tools+(groups.size<2?visible.map(x=>item(x.scene)).join(''):[...groups].map(group).join(''));
+ // Árbol de carpetas de escenas de Foundry: cada carpeta es un grupo plegable (la de primer nivel, como un acto) con sus escenas y sus subcarpetas.
+ const nodes=new Map(),node=f=>{const k=f?.id??'';if(!nodes.has(k))nodes.set(k,{f,scenes:[],kids:new Map(),n:0});return nodes.get(k);};
+ for(const {scene:s} of visible){let f=s.folder,child=null;node(f).scenes.push(s);
+  for(let c=f;c;c=c.folder){const nd=node(c);nd.n++;if(child)nd.kids.set(child.id,child);child=c;}
+  if(child)node(null).kids.set(child.id,child);}
+ const groups=nodes;
+ const kids=nd=>[...nd.kids.values()].sort((a,b)=>(a.sort??0)-(b.sort??0)||a.name.localeCompare(b.name));
+ const group=(f,depth)=>{const nd=nodes.get(f.id),here=folderIds(sel).includes(f.id),off=hid.folders.has(f.id);
+  return `<details class="mrd-scene-group ${depth?'':'is-act'} ${here?'is-current':''} ${off?'is-hidden':''}" data-folder="${E(f.id)}" ${here||openGroups.has(f.id)?'open':''}><summary><span>${E(f.name)}</span><small>${nd.n}</small>${hideBtn('folder',f.id,off)}</summary>${nd.scenes.map(item).join('')}${kids(nd).map(c=>group(c,depth+1)).join('')}</details>`;};
+ const tools=groups.size>=2||hiddenCount||visible.length>8?`<div class="mrd-scene-tools"><input type="search" class="mrd-scene-filter" placeholder="${E(L('FilterScenes'))}" aria-label="${E(L('FilterScenes'))}" value="${E(filterText)}">${hiddenCount?`<button type="button" class="mrd-btn mrd-icon mrd-show-hidden" data-mrd-action="toggle-hidden" data-mrd-arg="" aria-pressed="${showHid}" title="${E(L('ShowHidden',{n:hiddenCount}))}" aria-label="${E(L('ShowHidden',{n:hiddenCount}))}"><i class="fa-solid fa-eye${showHid?'':'-slash'}" aria-hidden="true"></i><small>${hiddenCount}</small></button>`:''}</div>`:'';
+ const root=nodes.get('')??{scenes:[],kids:new Map()};
+ const body=tools+(groups.size<2?visible.map(x=>item(x.scene)).join(''):root.scenes.map(item).join('')+kids(root).map(f=>group(f,0)).join(''));
  return `<details data-menu="scenes" class="mrd-scenes"><summary class="mrd-btn mrd-scene-pick" aria-label="${E(L('ChooseScene'))}" title="${E(sel.name)}"><span class="mrd-scene-name">${E(sel.name)}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="mrd-menu mrd-scene-list" role="listbox">${body}</div></details>`;
 }
 /** Buscador del menú de escenas: oculta lo que no coincide y abre los grupos con coincidencias. */
 function filterScenes(input){
  const q=input.value.trim().toLocaleLowerCase(),list=input.closest('.mrd-scene-list');filterText=input.value;
  const rows=[...list.querySelectorAll('.mrd-scene-row')];
- if(!list.querySelector('.mrd-scene-group')){for(const r of rows)r.hidden=!!q&&!r.textContent.toLocaleLowerCase().includes(q);return;}
- for(const g of list.querySelectorAll('.mrd-scene-group')){
-  let n=0;for(const r of g.querySelectorAll('.mrd-scene-row')){const ok=!q||r.textContent.toLocaleLowerCase().includes(q)||g.firstElementChild.textContent.toLocaleLowerCase().includes(q);r.hidden=!ok;n+=ok;}
-  g.hidden=!n;if(q)g.open=n>0;
- }
- for(const h of list.querySelectorAll('.mrd-scene-chapter')){let x=h.nextElementSibling,any=false;while(x&&!x.matches('.mrd-scene-chapter')){any||=!x.hidden;x=x.nextElementSibling;}h.hidden=!any;}
+ const groupsEl=[...list.querySelectorAll('.mrd-scene-group')],nameHit=g=>!!q&&g.firstElementChild.textContent.toLocaleLowerCase().includes(q);
+ for(const r of rows){const ok=!q||r.textContent.toLocaleLowerCase().includes(q)||groupsEl.some(g=>g.contains(r)&&nameHit(g));r.hidden=!ok;}
+ for(const g of groupsEl){const n=g.querySelectorAll('.mrd-scene-row:not([hidden])').length;g.hidden=!n;if(q)g.open=n>0;}
 }
 function render(){
  if(!game.user.isGM||!game.settings.get(ID,'showBar')){bar?.remove();bar=null;return;}
@@ -166,6 +165,7 @@ function render(){
  bar.classList.toggle('is-compact',compact);bar.classList.toggle('no-bg',!game.settings.get(ID,'bg'));bar.classList.toggle('is-glass',game.settings.get(ID,'style')==='glass');
  const open=new Set([...bar.querySelectorAll('details[open]')].map(x=>x.dataset.menu));
  openGroups=new Set([...bar.querySelectorAll('details.mrd-scene-group[open]')].map(x=>x.dataset.folder));
+ openImgGroups=new Set([...bar.querySelectorAll('details.mrd-img-group[open]')].map(x=>x.dataset.imgGroup));
  const vertical=game.settings.get(ID,'orient')==='v';bar.classList.toggle('is-vertical',vertical);
  const grip=`<div class="mrd-grip" title="${E(L('DragHint'))}"><img class="mrd-mark" src="${MARK}" alt="MR" draggable="false"><span class="mrd-title"><b>${E(L('Direction'))}</b><small>${E(L('Subtitle'))}</small></span></div>`;
  const orientBtn=`<button type="button" class="mrd-btn mrd-icon mrd-orient" data-mrd-action="orient" data-mrd-arg="" title="${E(L(vertical?'Orient_h':'Orient_v'))}" aria-label="${E(L(vertical?'Orient_h':'Orient_v'))}"><i class="fa-solid fa-${vertical?'ruler-horizontal':'ruler-vertical'}" aria-hidden="true"></i></button>`;
@@ -182,7 +182,12 @@ function render(){
  const handouts=cfg.handouts.length?`<details data-menu="handouts"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Handouts'))}" title="${E(L('Handouts'))}"><i class="fa-solid fa-file-image" aria-hidden="true"></i></summary><div class="mrd-menu"><p><strong>${E(L('Handouts'))}</strong></p><p class="mrd-status">${E(L('HandoutsHelp'))}</p>${cfg.handouts.map((h,i)=>btn('handout',sel.id+'~'+i,h.label||labelOf(h.ref,'journal',sel)||`#${i+1}`,'share-from-square')).join('')}</div></details>`:'';
  const shownImg=new Set(imageTiles(sel).map(t=>t.flags[ID].image));
  const posBtn=(i,p,def)=>`<button type="button" class="mrd-pos ${def?'is-def':''}" data-pos="${p}" data-mrd-action="image" data-mrd-arg="${E(sel.id+'~'+i+'~'+p)}" title="${E(L('Pos_'+p))}" aria-label="${E(L('Pos_'+p))}"><span></span></button>`;
- const images=cfg.images.length?`<details data-menu="images"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Images'))}" title="${E(L('Images'))}"><i class="fa-solid fa-image" aria-hidden="true"></i></summary><div class="mrd-menu mrd-images-menu"><p><strong>${E(L('Images'))}</strong></p><p class="mrd-status">${E(L('ImagesHelp'))}</p>${cfg.images.map((im,i)=>{const on=shownImg.has(i),name=im.label||labelOf(im.ref,'journal',sel)||`#${i+1}`;return `<div class="mrd-img-row">${btn(on?'image-hide':'image',sel.id+'~'+i+(on?'':'~'+im.pos),name,on?'eye':'eye-slash',pressed(0,on),'mrd-img-name'+(on?' is-on':''))}<span class="mrd-pos-grid" role="group" aria-label="${E(L('ImagePos'))}">${IMAGE_POS.map(p=>posBtn(i,p,p===im.pos)).join('')}</span></div>`;}).join('')}${shownImg.size?`<p>${btn('images-clear',sel.id,L('ImagesClear'),'xmark')}</p>`:''}</div></details>`:'';
+ const imgRow=(im,i)=>{const on=shownImg.has(i),name=im.label||labelOf(im.ref,'journal',sel)||`#${i+1}`;return `<div class="mrd-img-row">${btn(on?'image-hide':'image',sel.id+'~'+i+(on?'':'~'+im.pos),name,on?'eye':'eye-slash',pressed(0,on),'mrd-img-name'+(on?' is-on':''))}<span class="mrd-pos-grid" role="group" aria-label="${E(L('ImagePos'))}">${IMAGE_POS.map(p=>posBtn(i,p,p===im.pos)).join('')}</span></div>`;};
+ // Con grupos, cada grupo es plegable (abierto si tiene alguna imagen puesta); las que no tienen grupo van primero.
+ const imgRows=()=>{const byG=new Map();cfg.images.forEach((im,i)=>{const g=im.group||'';if(!byG.has(g))byG.set(g,[]);byG.get(g).push(i);});
+  if(byG.size<2&&byG.has(''))return cfg.images.map(imgRow).join('');
+  return [...byG].sort((a,b)=>(a[0]?1:0)-(b[0]?1:0)).map(([g,ix])=>g?`<details class="mrd-img-group" data-img-group="${E(g)}" ${ix.some(i=>shownImg.has(i))||openImgGroups.has(g)?'open':''}><summary>${E(g)}<small>${ix.length}</small></summary>${ix.map(i=>imgRow(cfg.images[i],i)).join('')}</details>`:ix.map(i=>imgRow(cfg.images[i],i)).join('')).join('');};
+ const images=cfg.images.length?`<details data-menu="images"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Images'))}" title="${E(L('Images'))}"><i class="fa-solid fa-image" aria-hidden="true"></i></summary><div class="mrd-menu mrd-images-menu"><p><strong>${E(L('Images'))}</strong></p><p class="mrd-status">${E(L('ImagesHelp'))}</p>${imgRows()}${shownImg.size?`<p>${btn('images-clear',sel.id,L('ImagesClear'),'xmark')}</p>`:''}</div></details>`:'';
  const notes=cfg.notes?`<details data-menu="notes"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Notes'))}" title="${E(L('Notes'))}"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i></summary><div class="mrd-menu"><p><strong>${E(L('Notes'))}</strong></p><p class="mrd-notes">${E(cfg.notes)}</p></div></details>`:'';
  const target=sizeTarget(),maxPx=sizeMax(),nTok=targetTokens(sel,target).length;
  const seg=t=>`<button type="button" class="mrd-segbtn ${target===t?'is-on':''}" data-mrd-action="size-target" data-mrd-arg="${t}" aria-pressed="${target===t}">${E(L('Target_'+t))}</button>`;

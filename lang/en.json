@@ -49,6 +49,8 @@
  "MRDIR.Pos_bl": "Bottom left",
  "MRDIR.Pos_br": "Bottom right",
  "MRDIR.Ed.Images": "Images",
+ "MRDIR.Ed.ImageGroup": "Group",
+ "MRDIR.Ed.ImageGroupTip": "Images with the same group appear together and collapsible in the bar (e.g. “Covers”, “Clues”, “Maps”). When chosen in the file browser, the group is their folder’s name.",
  "MRDIR.Ed.DropImages": "Drag image pages, journals, actors or files",
  "MRDIR.Ed.ImagesHint": "For things that happen in the scene and don’t deserve a scene of their own. From the bar (image button) they go on screen as a tile, in the centre or in a quadrant.",
  "MRDIR.Notes": "GM notes",
