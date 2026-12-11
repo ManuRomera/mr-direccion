@@ -1,5 +1,11 @@
 # Cambios · Changelog
 
+## 0.15.0 (2026-12-11)
+- **Estatura por figura.** Un enano, un mediano, un niño, una zorra o un gigante ya no salen con la altura de una persona: la bandera `mr-direccion.stature` del actor (o del token) multiplica su tamaño por la perspectiva (enano 0,75, mediano 0,6, gigante 2; sin bandera, 1). Vale al colocar el reparto, al soltar una ficha, al moverla y en la barra de tamaño. Los módulos de aventura la ponen al crear sus actores.
+- **Corregido:** el primer movimiento de una figura tras cargar la escena podía dejarla un poco más grande o más pequeña (se calculaba con las medidas estándar antes de medir su imagen). Ahora espera a medirla.
+- **Per-figure stature.** A dwarf, a halfling, a child, a fox or a giant no longer gets a person’s height: the actor’s (or token’s) `mr-direccion.stature` flag multiplies its perspective size (dwarf 0.75, halfling 0.6, giant 2; no flag, 1). It applies when placing the cast, dropping a token, moving it and with the size bar. Adventure modules set it when they create their actors.
+- **Fixed:** a figure’s first move after loading the scene could leave it slightly too big or too small (sized with the default metrics before its image was measured). It now waits for the measurement.
+
 ## 0.14.0 (2026-12-07)
 - **Escenas organizadas como en Foundry, con actos plegables:** el menú de escenas de la barra copia el árbol de carpetas de escenas de Foundry. Cada carpeta de primer nivel es un **acto** plegable que lleva primero sus escenas sueltas y después sus subcarpetas, también plegables. Antes, la carpeta de primer nivel salía dos veces (sus escenas sueltas arriba y sus subcarpetas abajo) y no se podía plegar. Para reorganizar, basta con mover carpetas en la pestaña Escenas de Foundry. El buscador también encuentra por nombre de carpeta y funciona a cualquier profundidad.
 - **Corregido:** en el editor, al filtrar escenas, elegir una y borrar el texto, la lista no volvía a mostrarlas todas hasta cerrar el editor.

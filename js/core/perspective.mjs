@@ -4,7 +4,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 /** La cabeza de una persona de pie queda en la línea de horizonte (eye): su altura en pantalla es (pies − eye) × alto.
  *  `visible` es la parte útil del token (margen transparente); `pixels` escala todo el reparto a la vez. */
 export function figureSize(stage,footY,height,pixels=360,width=Infinity,o=FIGURE_DEFAULTS,fx=null){
- const base=Math.max(.02,footY/height-stage.eye)*height/o.visible*planeK(stage,fx,footY/height)*(stage.fine??1); // k: calibración (1 sin ella); en un plano elevado, la del plano; fine: ajuste fino
+ const base=Math.max(.02,footY/height-stage.eye)*height/o.visible*planeK(stage,fx,footY/height)*(stage.fine??1)*(o.stature??1); // stature: estatura de la figura respecto a una persona (enano .75, mediano .6); k: calibración (1 sin ella); en un plano elevado, la del plano; fine: ajuste fino
  return Math.min(o.max,width,height,Math.max(o.min,base*(pixels/o.base)));
 }
 /** ¿Está el punto (x,y) —fracciones— dentro del cuadrilátero `q`? */

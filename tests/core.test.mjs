@@ -12,7 +12,8 @@ const scene={width:1600,height:900,grid:{size:100}};
 test('perspectiva: más cerca del frente = figura más grande; el horizonte limita la altura',()=>{
  const st={eye:.5};const far=figureSize(st,.6*900,900),near=figureSize(st,.95*900,900);
  assert.ok(near>far);assert.ok(Math.abs(figureSize(st,.95*900,900,360)-(.45*900)/FIGURE_DEFAULTS.visible)<1e-9);
- assert.ok(figureSize(st,.5*900,900)<21); // pies en el horizonte: tamaño mínimo // pies en el horizonte: tamaño mínimo
+ assert.ok(figureSize(st,.5*900,900)<21);
+ assert.ok(Math.abs(figureSize(st,.95*900,900,360,Infinity,{...FIGURE_DEFAULTS,stature:.6})-.6*figureSize(st,.95*900,900))<1e-9); // estatura // pies en el horizonte: tamaño mínimo // pies en el horizonte: tamaño mínimo
 });
 test('perspectiva: el tamaño escala con los píxeles del reparto y respeta límites',()=>{
  const st={eye:.5},a=figureSize(st,.9*900,900,360),b=figureSize(st,.9*900,900,720);
