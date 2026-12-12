@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.15.1 (2026-12-12)
+- **Corregido en Foundry v14:** «Instalar ejemplo» creaba sus tres escenas sin imagen de fondo. Si ya lo instalaste así, pulsa **Instalar ejemplo** otra vez y se reparan sin duplicarse.
+- **Fixed on Foundry v14:** “Install example” created its three scenes without a background image. If you already installed it that way, press **Install example** again and they are repaired without duplicates.
+
 ## 0.15.0 (2026-12-11)
 - **Estatura por figura.** Un enano, un mediano, un niño, una zorra o un gigante ya no salen con la altura de una persona: la bandera `mr-direccion.stature` del actor (o del token) multiplica su tamaño por la perspectiva (enano 0,75, mediano 0,6, gigante 2; sin bandera, 1). Vale al colocar el reparto, al soltar una ficha, al moverla y en la barra de tamaño. Los módulos de aventura la ponen al crear sus actores.
 - **Corregido:** el primer movimiento de una figura tras cargar la escena podía dejarla un poco más grande o más pequeña (se calculaba con las medidas estándar antes de medir su imagen). Ahora espera a medirla.

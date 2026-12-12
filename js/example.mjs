@@ -23,7 +23,13 @@ export async function installExample(){
  const type=(game.documentTypes?.Actor??[]).find(t=>t!=='base')??'base';
  for(const [k,name] of ACTORS())if(!have(game.actors,k))await Actor.create({name,type,img:`${BASE}/assets/${k}.webp`,prototypeToken:{texture:{src:`${BASE}/assets/${k}.webp`}},flags:mark('actor',k)});
  for(const [k] of SCENES())if(!have(game.journal,'lectura-'+k))await JournalEntry.create({name:(EN()?'Read-aloud · ':'Lectura · ')+SCENES().find(s=>s[0]===k)[1],pages:[{name:EN()?'Read-aloud':'Lectura',type:'text',text:{content:READ()[k],format:1}}],flags:mark('journal','lectura-'+k)});
- for(const [k,name] of SCENES())if(!have(game.scenes,k))await Scene.create({name,background:{src:`${BASE}/assets/${k}.webp`},thumb:`${BASE}/assets/${k}-thumb.webp`,width:1600,height:900,padding:0,grid:{type:0,size:100},tokenVision:false,fog:{exploration:false},flags:mark('scene',k)});
+ // v14 guarda el fondo en el nivel de la escena e ignora `background` al crear. Si el ejemplo ya estaba instalado sin fondo (0.15.0 o anterior en v14), se repara.
+ const levels=!!foundry.documents.BaseScene?.schema?.fields?.levels;
+ for(const [k,name] of SCENES()){
+  const src=`${BASE}/assets/${k}.webp`,old=have(game.scenes,k);
+  if(old){const l=old.levels?.contents?.[0];if(levels&&l&&!old.background?.src)await old.updateEmbeddedDocuments('Level',[{_id:l.id,background:{src}}]);continue;}
+  await Scene.create({name,...(levels?{levels:[{_id:'defaultLevel0000',name,background:{src}}]}:{background:{src}}),thumb:`${BASE}/assets/${k}-thumb.webp`,width:1600,height:900,padding:0,grid:{type:0,size:100},tokenVision:false,fog:{exploration:false},flags:mark('scene',k)});
+ }
  const pack=await (await fetch(`${BASE}/${EN()?'pack.en.json':'pack.json'}`)).json();
  return importPack(pack);
 }
