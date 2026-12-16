@@ -44,6 +44,7 @@ Nada usa `game.system.id`: lo específico de un sistema iría en un adaptador ap
     "handouts": [{"ref":REF,"label":""}],    // diarios, páginas, actores o imágenes
     "images": [{"ref":REF,"label":"","pos":"c|tl|tr|bl|br"}], // imágenes de escena: baldosa en el centro o un cuadrante de lo visible (core/images.mjs); flag mr-direccion.image = índice
     "notes": "", "thumb": "ruta.webp",
+    "mood": "combate"|"normal"|null,   // ánimo que reciben las figuras al mostrar la escena o colocarlas (solo las que tienen esa variante)
     "stage": {"mode": "horizon|vanishing|none", "eye": 0.5, "vp": [x,y]|null, "ref": [x0,y0,x1,y1]|null, "refM": 2.1, "anchors": [[x,y],…]}   // fracciones del fondo; sin mode = horizon
   }]
 }
@@ -85,3 +86,6 @@ Otras: horizonte y apoyos se editan sobre el fondo de la escena; `cover` (cubrir
 - El audio se comprobó por estado y rampa de volumen, no al oído.
 - El arrastre de documentos desde el directorio al editor sigue el patrón estándar (`TextEditor.getDragEventData`) pero solo se probó la lógica y los clics; no se probó con un arrastre de ratón real.
 - *El Trono de la Sed* no se ha migrado a consumir el módulo: su paquete se importa y funciona (probado con la aventura importada), pero su barra propia sigue activa si ambos módulos lo están.
+
+## Ánimos de las figuras
+Lista de ánimos en el ajuste `global.moods` (`[{id,label,icon}]`; sin guardar valen `DEFAULT_MOODS` y la etiqueta vacía se traduce con `MRDIR.Mood.<id>`; «normal» siempre existe y no se define). El máster asigna las imágenes desde el HUD del token (máscaras › Variantes…): bandera de actor `mr-direccion.moods = {id: ruta}`. Cambiar de ánimo (`js/moods.mjs`, `api.setMood(id, token?)`, sin token = los seleccionados) escribe `texture.src` y las banderas de token `mood` y `moodBase` (la imagen original, para volver a «Normal»); lo hace el propio dueño del token, sin sockets. La actualización lleva `mrdOldSrc = {idToken: rutaAnterior}`: el reajuste de `figures.mjs` busca los pies con las medidas de la imagen anterior y recoloca la nueva con los pies en el mismo sitio; con perspectiva aplica la escala por profundidad y sin ella conserva la altura visible. Fuera de las escenas de Dirección solo se cambia la imagen.

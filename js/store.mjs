@@ -1,4 +1,4 @@
-import {validatePack,sceneMatches,normalizeSettings,normalizeSceneConfig,SCHEMA} from './core/schema.mjs';
+import {validatePack,sceneMatches,normalizeSettings,normalizeSceneConfig,SCHEMA,DEFAULT_MOODS} from './core/schema.mjs';
 /** Configuración: flags de escena (viaja con la escena) + ajuste de mundo + paquetes registrados en memoria por otros módulos. */
 export const ID='mr-direccion';
 const registry=new Map();
@@ -9,12 +9,14 @@ export function registerPack(raw){
 }
 const byId=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));for(const x of b)m.set(x.id,x);return [...m.values()];};
 export function mergeSettings(a,b){
- return {fade:b.fade??a.fade,motifs:byId(a.motifs,b.motifs),effects:byId(a.effects,b.effects),
+ return {fade:b.fade??a.fade,moods:b.moods??a.moods,motifs:byId(a.motifs,b.motifs),effects:byId(a.effects,b.effects),
   markers:{milestones:byId(a.markers.milestones,b.markers.milestones),clocks:byId(a.markers.clocks,b.markers.clocks)}};
 }
 export function globalSettings(){
  let s=normalizeSettings({});for(const p of registry.values())s=mergeSettings(s,p.settings);
- return mergeSettings(s,normalizeSettings(game.settings.get(ID,'global')));
+ s=mergeSettings(s,normalizeSettings(game.settings.get(ID,'global')));
+ // Sin lista guardada valen los ánimos de serie; una lista guardada (aunque esté vacía) manda.
+ return {...s,moods:s.moods??DEFAULT_MOODS.map(m=>({...m}))};
 }
 export async function saveGlobal(patch){
  const cur=normalizeSettings(game.settings.get(ID,'global'));

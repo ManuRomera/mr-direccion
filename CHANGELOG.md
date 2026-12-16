@@ -1,5 +1,15 @@
 # Cambios · Changelog
 
+## 0.16.0 (2026-12-16)
+- **Ánimos de las figuras.** El máster prepara variantes de cada personaje (Asustado, Combate, Investigación, Herido, Alegre…) desde el menú del token: clic derecho › máscaras › **Variantes…**, una imagen por ánimo. Los jugadores cambian el ánimo de su figura con un clic desde ese mismo menú; solo ven los ánimos que tienen imagen. La lista de ánimos se edita por partida en el editor, pestaña Global (añadir, renombrar, cambiar el icono o quitar).
+- **Ánimo por escena:** en el editor, «Ánimo al mostrar» hace que las figuras con esa variante cambien al mostrar la escena o al colocarlas. Los jugadores pueden cambiarlo después.
+- Al cambiar de imagen, la figura conserva la posición de los pies y la altura visible, aunque la variante esté encuadrada de otra forma; con perspectiva, toma además el tamaño que le toca por la profundidad.
+- Para macros: `game.modules.get('mr-direccion').api.setMood('combate')` cambia los tokens seleccionados.
+- **Figure moods.** The GM prepares variants of each character (Scared, Combat, Investigation, Wounded, Cheerful…) from the token menu: right click › masks › **Variants…**, one image per mood. Players switch their figure's mood with one click from that same menu; they only see moods that have an image. The mood list is edited per world in the editor's Global tab (add, rename, change the icon or remove).
+- **Mood per scene:** in the editor, “Mood when shown” makes figures with that variant switch when the scene is shown or when they are placed. Players can switch it afterwards.
+- When the image changes, the figure keeps its feet position and visible height even if the variant is framed differently; with perspective it also takes the size its depth calls for.
+- For macros: `game.modules.get('mr-direccion').api.setMood('combate')` switches the selected tokens.
+
 ## 0.15.1 (2026-12-12)
 - **Corregido en Foundry v14:** «Instalar ejemplo» creaba sus tres escenas sin imagen de fondo. Si ya lo instalaste así, pulsa **Instalar ejemplo** otra vez y se reparan sin duplicarse.
 - **Fixed on Foundry v14:** “Install example” created its three scenes without a background image. If you already installed it that way, press **Install example** again and they are repaired without duplicates.

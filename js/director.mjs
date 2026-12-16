@@ -10,6 +10,7 @@ import {mix,applyMix,playRef,stopAudio,stopEffects,playEffect,setAmbient,quiesce
 import {options,placeActors,castOf,resolveActors,resizeTokens,targetTokens,setOption,fitScreen,visibleBounds} from './figures.mjs';
 import {L,enableRightDrag,closeOnOutside} from './ui.mjs';
 import {toggleMarkersPanel,toggleMilestone,setClock} from './markers.mjs';
+import {applySceneMood} from './moods.mjs';
 const MARK=`modules/${ID}/brand/MR_09_Monograma_Marfil_Transparente.png`;
 let bar,queue=Promise.resolve(),queued=false,selectedId=null,applyPos=()=>{};
 const activeGM=()=>game.user.isGM&&(!game.users.activeGM||game.users.activeGM.id===game.user.id);
@@ -56,6 +57,7 @@ export async function dispatch(action,arg=''){
   switch(action){
    case 'activate':{if(!scene)return false;activating.add(scene.id);
     try{await scene.activate();}finally{setTimeout(()=>activating.delete(scene.id),1500);}
+    await applySceneMood(scene);
     Hooks.callAll('mrDireccion.sceneChanged',scene,cfg);
     if(cfg?.music){await quiesceNative(scene);if(await playRef(cfg.music,scene)){setTimeout(()=>quiesceNative(scene).catch(()=>{}),700);}else if(!soundInfo(cfg.music,scene))warn('NoSound');}
     if(cfg?.ambient)await setAmbient(scene,cfg.ambient);break;}
@@ -71,8 +73,8 @@ export async function dispatch(action,arg=''){
    case 'ambient':{const [,key]=arg.split('~');if(scene&&AMBIENTS[key])await setAmbient(scene,key);break;}
    case 'stop':await stopAudio();break;
    case 'stop-effects':await stopEffects();break;
-   case 'figures':{if(!cfg?.figures.length)return warn('NoFigures'),false;const cast=await castOf(scene);if(!cast.length)return warn('NoActors'),false;const n=await placeActors(scene,cast);if(!n)ui.notifications.info(L('AlreadyPlaced'));break;}
-   case 'figure':{const [a]=await resolveActors([cfg?.figures[Number(arg.split('~')[1])]?.ref].filter(Boolean));if(!a)return warn('NoActors'),false;if(!await placeActors(scene,[a]))ui.notifications.info(L('AlreadyPlaced'));break;}
+   case 'figures':{if(!cfg?.figures.length)return warn('NoFigures'),false;const cast=await castOf(scene);if(!cast.length)return warn('NoActors'),false;const n=await placeActors(scene,cast);if(!n)ui.notifications.info(L('AlreadyPlaced'));else await applySceneMood(scene);break;}
+   case 'figure':{const [a]=await resolveActors([cfg?.figures[Number(arg.split('~')[1])]?.ref].filter(Boolean));if(!a)return warn('NoActors'),false;if(!await placeActors(scene,[a]))ui.notifications.info(L('AlreadyPlaced'));else await applySceneMood(scene);break;}
    case 'presentation':{const [k,v]=arg.split('~');await setOption(k,k==='tokenPixels'?Number(v):v==='true');break;}
    case 'resize':case 'resize-selected':await resizeTokens(scene,action==='resize-selected'?'selected':sizeTarget(),options().tokenPixels);break;
    default:return false;

@@ -3,7 +3,7 @@ import {sizePatch,figureSize,stageLayout,depthPatch,rowLayout,coverPosition,figu
 import {alphaMetrics,figureMetrics} from '../js/core/metrics.mjs';
 import {crossfadeGain,crossfadePlan,audioVolume,fadeMs,ambientFor,soundKey,baseName} from '../js/core/crossfade.mjs';
 import {clampPos,previewPlace,panelSide,facingAngle} from '../js/core/geometry.mjs';
-import {validatePack,migratePack,normalizeRef,sceneMatches,SCHEMA} from '../js/core/schema.mjs';
+import {validatePack,migratePack,normalizeRef,sceneMatches,SCHEMA,normalizeSettings,normalizeSceneConfig,DEFAULT_MOODS,MOOD_NORMAL} from '../js/core/schema.mjs';
 import {convertTrono} from '../js/core/trono.mjs';
 import {proposeConfig} from '../js/core/autoconfig.mjs';
 import {clockAfterClick,clampSeg,milestonesProgress,clockState,publicMilestones,publicClocks,phraseFor,clockEvent} from '../js/core/markers.mjs';
@@ -390,4 +390,14 @@ test('cuadro fijo: la figura crece en la imagen, el cuadro se queda en una casil
  const g=fullToken({x:10,y:20,width:2,height:2,texture:{}},100,o);assert.deepEqual(g,{x:10,y:20,width:2,height:2});
  // figura más pequeña que una casilla: el cuadro es la figura
  const c=boxPatch({x:0,y:0,width:.5,height:.5},100,o);assert.equal(c.width,.5);assert.equal(c.texture.scaleY,1);assert.ok(Math.abs(c.texture.anchorY-(.96-.5))<1e-9);
+});
+
+test('ánimos: sin lista guardada queda null (valen los de serie); una lista vacía se respeta; «normal» no se puede redefinir', ()=>{
+ assert.equal(normalizeSettings({}).moods,null);
+ assert.deepEqual(normalizeSettings({moods:[]}).moods,[]);
+ const m=normalizeSettings({moods:[{id:'combate',icon:'hand-fist'},{id:'combate'},{id:'normal'},{label:'sin id'}]}).moods;
+ assert.deepEqual(m,[{id:'combate',label:'',icon:'hand-fist'}]);
+ assert.ok(DEFAULT_MOODS.length>=4&&DEFAULT_MOODS.every(x=>x.id&&x.icon&&x.id!==MOOD_NORMAL));
+ assert.equal(normalizeSceneConfig({ref:'Scene.abcdefghijklmnop',mood:'combate'}).mood,'combate');
+ assert.equal(normalizeSceneConfig({ref:'Scene.abcdefghijklmnop'}).mood,null);
 });

@@ -375,3 +375,17 @@
 #mr-direccion-bar .mrd-img-group>summary::before{content:'▸ '}#mr-direccion-bar .mrd-img-group[open]>summary::before{content:'▾ '}
 #mr-direccion-bar .mrd-img-group>summary small{opacity:.6;font-weight:400;margin-left:4px}
 .mrd-editor .mrd-images .mrd-row{grid-template-columns:minmax(110px,1fr) minmax(180px,2fr) minmax(90px,.8fr) auto auto}
+
+/* Ánimos de las figuras: botón en el HUD del token y paleta a su izquierda */
+.mrd-mood-hud{position:relative}
+.mrd-mood-hud.is-open .mrd-mood-toggle{background:rgba(202,166,107,.85);color:#1a1620}
+.mrd-mood-palette{position:absolute;right:calc(100% + 8px);bottom:0;display:flex;flex-direction:column;gap:3px;min-width:150px;padding:6px;border-radius:10px;background:rgba(26,22,32,.94);border:1px solid rgba(202,166,107,.45);box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:10}
+.mrd-mood-palette[hidden]{display:none}
+.mrd-mood{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:5px 8px;height:auto;min-height:0;border:0;border-radius:7px;background:none;color:#f4e9d2;font-size:13px;line-height:1.2;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:none}
+.mrd-mood i{width:16px;text-align:center}
+.mrd-mood:hover,.mrd-mood:focus-visible{background:rgba(202,166,107,.22)}
+.mrd-mood.is-on{background:rgba(202,166,107,.85);color:#1a1620}
+.mrd-mood-edit{border-top:1px solid rgba(202,166,107,.3);border-radius:0 0 7px 7px;margin-top:2px;opacity:.85}
+.mrd-moods-dialog .mrd-mood-row{display:grid;grid-template-columns:44px 130px 1fr auto;align-items:center;gap:8px;margin:4px 0}
+.mrd-moods-dialog .mrd-mood-row img{width:44px;height:44px;object-fit:contain;border:0;background:rgba(0,0,0,.25);border-radius:6px}
+.mrd-moods-dialog .mrd-mood-row button{width:auto;flex:0}

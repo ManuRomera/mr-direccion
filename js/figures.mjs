@@ -122,19 +122,28 @@ export function registerFigureHooks(){
  // Al arrastrar una figura hacia el fondo se empequeñece; hacia el frente, crece. En v13 el movimiento fija width/height durante
  // la propia actualización, así que el reajuste es una segunda actualización, hecha por quien movió la ficha.
  Hooks.on('updateToken',(token,ch,opts,userId)=>{
-  if(opts?.mrdDepth||userId!==game.user.id||!token.isOwner||(ch.x===undefined&&ch.y===undefined))return;
+  // También al cambiar de imagen (ánimos): la nueva tiene los pies y la altura visible en otro sitio del dibujo.
+  if(opts?.mrdDepth||userId!==game.user.id||!token.isOwner||(ch.x===undefined&&ch.y===undefined&&ch.texture?.src===undefined))return;
   const scene=token.parent,stage=options().depthScale?stageOf(scene):null;
-  if(!stage)return;
+  // Los pies se buscan con las medidas de la imagen para la que se hizo el cuadro (la anterior, si acaba de cambiar).
+  const old=opts?.mrdOldSrc?.[token.id]??srcOf(token),swapped=old!==srcOf(token);
+  if(!stage&&!(swapped&&managed(scene)))return;
   // token.x/y puede ir por detrás (posición animada): la destino está en el cambio y en _source.
   const src=token._source,cur={...src,x:ch.x??src.x,y:ch.y??src.y};
   const go=()=>{
-   const o=figOpts(srcOf(token),token);
-   const patch=boxed(scene,depthPatch(scene,full(scene,cur,o),options().tokenPixels,stage,{},o),o,token);
-   if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs(patch.sort-(src.sort??0))<2)return;
+   const o=figOpts(srcOf(token),token),was=figOpts(old,token),unit=unitOf(scene),f=full(scene,cur,was),S=f.height*unit;
+   if(swapped)f.y+=S*(o.foot-was.foot); // misma posición de los pies con la imagen nueva
+   let fig=f;
+   if(!stage){ // sin perspectiva: la misma altura visible que tenía la figura
+    const S2=S*was.visible/o.visible,feet=f.y+S*(1-o.foot);
+    fig={x:f.x+S/2-S2/2,y:feet-S2*(1-o.foot),width:S2/unit,height:S2/unit};
+   }
+   const patch=boxed(scene,stage?depthPatch(scene,f,options().tokenPixels,stage,{},o):fig,o,token);
+   if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs((patch.sort??0)-(src.sort??0))<2&&Math.abs(patch.y-src.y)<1)return;
    token.update(patch,{mrdDepth:true,animate:false}).catch(e=>console.warn(`${ID} | reajuste por profundidad`,e));
   };
   // Con las medidas estándar (imagen aún sin medir) el primer movimiento tras cargar la escena salía de otro tamaño: se espera a medirla.
-  if(metricsOf(srcOf(token)))go();else ensureMetrics([srcOf(token)]).then(go,go);
+  if(metricsOf(srcOf(token))&&metricsOf(old))go();else ensureMetrics([srcOf(token),old]).then(go,go);
  });
  // Las medidas reales de las imágenes se leen antes de hacer falta: al cargar la escena (fichas y reparto) y al crear una ficha.
  const warm=()=>{const s=canvas?.scene;if(!s||!managed(s))return;ensureMetrics(s.tokens.map(srcOf));castOf(s).then(a=>ensureMetrics(a.map(srcOf))).catch(()=>{});};
