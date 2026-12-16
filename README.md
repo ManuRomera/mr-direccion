@@ -61,6 +61,15 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 | 🖥️ **Ventanas para cualquier pantalla** | El editor y los diálogos se **escalan en proporción a tu pantalla** (referencia: monitor 1080p) y nunca se salen ni pierden sus botones; en un portátil de 15″ se ven igual de «grandes» que en un monitor. Se puede fijar a mano en Ajustes → «Tamaño de las ventanas». |
 | ♿ **Accesible** | Roles y `aria-*`, foco visible, `prefers-reduced-motion`, es/en. |
 
+<p align="center"><img src="docs/img/animos.gif" alt="Elena cambia de ánimo desde el menú del token: normal, asustada, en combate, investigando, herida y alegre" width="100%"><br><sub><b>Ánimos de las figuras</b>: un clic en el menú del token (clic derecho › máscaras) y la figura cambia de variante, con los pies en el mismo sitio.</sub></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/animos.webp" alt="Menú de ánimos abierto junto al token de Elena, que examina un libro con una lupa"><br><sub>El <b>menú de ánimos</b> del token: el jugador elige; el máster ve además «Variantes…».</sub></td>
+<td width="50%"><img src="docs/img/animos-variantes.webp" alt="Ventana Variantes de Elena Varela con una imagen por ánimo"><br><sub><b>Variantes…</b>: el máster pone una imagen por ánimo a cada personaje.</sub></td>
+</tr>
+</table>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/img/motifs.webp" alt="Menú de motivos"><br><sub><b>Motivos</b> editables por partida; pulsa el activo para volver a la música de la escena.</sub></td>
@@ -190,6 +199,15 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 | 🎓 **Guided tour** | Native Foundry tour in English or Spanish, offered the first time and repeatable from Settings → Tours. |
 | 🖥️ **Windows for any screen** | The editor and dialogs **scale in proportion to your screen** (reference: a 1080p monitor) and never spill out or lose their buttons; on a 15″ laptop they look as “big” as on a monitor. Can be fixed by hand in Settings → “Window size”. |
 | ♿ **Accessible** | Roles and `aria-*`, visible focus, `prefers-reduced-motion`, English and Spanish. |
+
+<p align="center"><img src="docs/img/animos-en.gif" alt="Elena switches mood from the token menu: normal, scared, in combat, investigating, wounded and cheerful" width="100%"><br><sub><b>Figure moods</b>: one click in the token menu (right click › masks) and the figure switches variant, with its feet in the same spot.</sub></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/animos-en.webp" alt="Mood menu open next to Elena's token, who examines a book with a magnifying glass"><br><sub>The token's <b>mood menu</b>: the player picks; the GM also sees “Variants…”.</sub></td>
+<td width="50%"><img src="docs/img/animos-variantes-en.webp" alt="Elena Varela's variants window with one image per mood"><br><sub><b>Variants…</b>: the GM sets one image per mood for each character.</sub></td>
+</tr>
+</table>
 
 <table>
 <tr>
