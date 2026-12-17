@@ -61,12 +61,12 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 | 🖥️ **Ventanas para cualquier pantalla** | El editor y los diálogos se **escalan en proporción a tu pantalla** (referencia: monitor 1080p) y nunca se salen ni pierden sus botones; en un portátil de 15″ se ven igual de «grandes» que en un monitor. Se puede fijar a mano en Ajustes → «Tamaño de las ventanas». |
 | ♿ **Accesible** | Roles y `aria-*`, foco visible, `prefers-reduced-motion`, es/en. |
 
-<p align="center"><img src="docs/img/animos.gif" alt="Elena cambia de ánimo desde el menú del token: normal, asustada, en combate, investigando, herida y alegre" width="100%"><br><sub><b>Ánimos de las figuras</b>: un clic en el menú del token (clic derecho › máscaras) y la figura cambia de variante, con los pies en el mismo sitio.</sub></p>
+<p align="center"><img src="docs/img/animos.gif" alt="Thierry Renault, de El Reinado del Terror, cambia de ánimo desde el menú del token: normal, asustado, en combate, investigando, herido y alegre" width="100%"><br><sub><b>Ánimos de las figuras</b>: un clic en el menú del token (clic derecho › máscaras) y la figura cambia de variante, con los pies en el mismo sitio. Ejemplo: <i>MR- El Reinado del Terror</i>.</sub></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/animos.webp" alt="Menú de ánimos abierto junto al token de Elena, que examina un libro con una lupa"><br><sub>El <b>menú de ánimos</b> del token: el jugador elige; el máster ve además «Variantes…».</sub></td>
-<td width="50%"><img src="docs/img/variantes.webp" alt="Ventana Variantes de ánimo: una fila por personaje y una columna por ánimo, con filtros"><br><sub><b>Variantes de ánimo</b>: todos los personajes y sus imágenes en una tabla, con búsqueda y filtros (con variantes, incompletos, todos, tipo de actor).</sub></td>
+<td width="50%"><img src="docs/img/animos.webp" alt="El cuartel de la guardia con cinco soldados que han pasado a la vez a su variante de combate"><br><sub><b>Ánimo de la escena</b>: con «Combate» en la escena, todas las figuras que tienen esa variante cambian a la vez al mostrarla.</sub></td>
+<td width="50%"><img src="docs/img/variantes.webp" alt="Ventana Variantes de ánimo con los seis investigadores de El Reinado del Terror y sus cinco ánimos cada uno"><br><sub><b>Variantes de ánimo</b>: se preparan todos los personajes en una tabla, con búsqueda y filtros (con variantes, incompletos, todos, tipo de actor).</sub></td>
 </tr>
 </table>
 
@@ -212,12 +212,12 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 | 🖥️ **Windows for any screen** | The editor and dialogs **scale in proportion to your screen** (reference: a 1080p monitor) and never spill out or lose their buttons; on a 15″ laptop they look as “big” as on a monitor. Can be fixed by hand in Settings → “Window size”. |
 | ♿ **Accessible** | Roles and `aria-*`, visible focus, `prefers-reduced-motion`, English and Spanish. |
 
-<p align="center"><img src="docs/img/animos-en.gif" alt="Elena switches mood from the token menu: normal, scared, in combat, investigating, wounded and cheerful" width="100%"><br><sub><b>Figure moods</b>: one click in the token menu (right click › masks) and the figure switches variant, with its feet in the same spot.</sub></p>
+<p align="center"><img src="docs/img/animos-en.gif" alt="Thierry Renault, from Reign of Terror, switches mood from the token menu: normal, scared, in combat, investigating, wounded and cheerful" width="100%"><br><sub><b>Figure moods</b>: one click in the token menu (right click › masks) and the figure switches variant, with its feet in the same spot. Example: <i>MR- El Reinado del Terror</i>.</sub></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/animos-en.webp" alt="Mood menu open next to Elena's token, who examines a book with a magnifying glass"><br><sub>The token's <b>mood menu</b>: the player picks; the GM also sees “Variants…”.</sub></td>
-<td width="50%"><img src="docs/img/variantes-en.webp" alt="Mood variants window: one row per character and one column per mood, with filters"><br><sub><b>Mood variants</b>: every character and their images in one table, with search and filters (with variants, incomplete, all, actor type).</sub></td>
+<td width="50%"><img src="docs/img/animos-en.webp" alt="The guard barracks with five soldiers who switched to their combat variant at once"><br><sub><b>Scene mood</b>: with “Combat” set on the scene, every figure that has that variant switches at once when it is shown.</sub></td>
+<td width="50%"><img src="docs/img/variantes-en.webp" alt="Mood variants window with the six investigators from Reign of Terror and their five moods each"><br><sub><b>Mood variants</b>: prepare every character in one table, with search and filters (with variants, incomplete, all, actor type).</sub></td>
 </tr>
 </table>
 
