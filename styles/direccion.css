@@ -379,7 +379,8 @@
 /* Ánimos de las figuras: botón en el HUD del token y paleta a su izquierda */
 .mrd-mood-hud{position:relative}
 .mrd-mood-hud.is-open .mrd-mood-toggle{background:rgba(202,166,107,.85);color:#1a1620}
-.mrd-mood-palette{position:absolute;right:calc(100% + 8px);bottom:0;display:flex;flex-direction:column;gap:3px;min-width:150px;padding:6px;border-radius:10px;background:rgba(26,22,32,.94);border:1px solid rgba(202,166,107,.45);box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:10}
+/* El HUD de Foundry no recibe clics fuera de sus iconos (pointer-events:none): la paleta los recupera. */
+.mrd-mood-palette{pointer-events:auto;position:absolute;right:calc(100% + 8px);bottom:0;display:flex;flex-direction:column;gap:3px;min-width:150px;padding:6px;border-radius:10px;background:rgba(26,22,32,.94);border:1px solid rgba(202,166,107,.45);box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:10}
 .mrd-mood-palette[hidden]{display:none}
 .mrd-mood{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:5px 8px;height:auto;min-height:0;border:0;border-radius:7px;background:none;color:#f4e9d2;font-size:13px;line-height:1.2;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:none}
 .mrd-mood i{width:16px;text-align:center}

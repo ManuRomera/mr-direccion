@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.17.1 (2026-12-18)
+- **El menú de ánimos del token ya responde:** la lista se abría pero los clics la atravesaban y el token no cambiaba. Ahora el máster cambia el ánimo de cualquier figura y cada jugador, el de las suyas. Probado en v13 y v14.
+- **The token mood menu works again:** the list opened but clicks went through it and the token didn't change. Now the GM changes any figure's mood and each player changes their own. Tested on v13 and v14.
+
 ## 0.17.0 (2026-12-17)
 - **Ventana «Variantes de ánimo»:** todos los personajes y sus variantes en una tabla, una fila por personaje y una columna por ánimo. Pulsas una casilla para elegir la imagen y la quitas con la ×. Tiene búsqueda y filtros: con variantes, incompletos (alguna pero no todas) o todos, y por tipo de actor. Un personaje no tiene que tener todos los ánimos. Se abre desde un botón en la pestaña **Actores**, desde el menú de la barra, desde el editor (Global), desde el menú ⋮ de la ficha y desde el menú del token, que ya la abren centrada en ese personaje.
 - **Menús de la barra por delante:** al usar la barra o el panel de marcadores, pasan por delante de las fichas y demás ventanas abiertas, en lugar de quedar detrás.
