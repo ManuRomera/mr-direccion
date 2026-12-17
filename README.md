@@ -52,7 +52,7 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 | 🔉 **Mezcla** | Volumen, **Modo lectura** (baja el fondo), Parar audio y **ambiente** claro/penumbra/oscuro (luz y volumen a la vez, recordado por escena). |
 | 📏 **Barra de tamaño** | Deslizador en px (máximo editable) que actúa en directo sobre **Todas** o sobre las **Seleccionadas**; giro hacia el movimiento y quitar la línea de desplazamiento, para todas las fichas de la escena. |
 | 🧍 **Figuras con perspectiva** | Coloca protagonistas y PNJ sobre el **suelo real** del fondo con el tamaño que les toca según la profundidad, y lo recalcula al arrastrar. La pestaña Perspectiva reúne **seis métodos de calibración**, cada uno con su explicación y sus pasos: **rectángulo de suelo** (recomendado), **pasillo o calle** (punto de fuga), **dos personas**, **objeto de medida conocida**, **a mano** y **sin perspectiva** para mapas cenitales. Con cualquiera: **ajuste fino** del tamaño, **silueta de prueba** que sigue al cursor, **puntos de colocación** y **planos elevados** (tarimas, balcones, escaleras) con su propia escala. Mide la transparencia de cada ficha para apoyar los pies donde toca y pinta delante la figura más cercana. |
-| 🎭 **Ánimos de las figuras** | El máster prepara **variantes** de cada personaje (asustado, combate, investigación, herido, alegre… o los ánimos que quiera, editables por partida) y cada jugador cambia la suya con un clic desde el **menú del token** (clic derecho › máscaras). Cada escena puede poner un ánimo a todos al mostrarla. La figura conserva los pies y la altura visible aunque la variante esté encuadrada de otra forma. |
+| 🎭 **Ánimos de las figuras** | El máster prepara **variantes** de cada personaje (asustado, combate, investigación, herido, alegre… o los ánimos que quiera, editables por partida) en una sola ventana, **Variantes de ánimo** (pestaña Actores), y cada jugador cambia la suya con un clic desde el **menú del token** (clic derecho › máscaras). Cada escena puede poner un ánimo a todos al mostrarla. La figura conserva los pies y la altura visible aunque la variante esté encuadrada de otra forma. |
 | 🕯️ **Marcadores** | **Hitos** que logra el GM (cada uno se revela a la mesa o se queda secreto) y **relojes** de N segmentos, ocultos o públicos reloj a reloj. Al avanzar un reloj sale un **aviso a la mesa** con su título y una frase opcional (Mayús + clic para escribirla al momento). Insignia arrastrable. |
 | 🖱️ **Se coloca donde quieras** | Toda la barra se arrastra con el **botón derecho**; la posición se recuerda y se restablece. Menús que se cierran al hacer clic fuera. |
 | 🪟 **Estilos** | **Cristal líquido** (por defecto) o Clásico, con o sin fondo, compacta o plegada. |
@@ -66,13 +66,13 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 <table>
 <tr>
 <td width="50%"><img src="docs/img/animos.webp" alt="Menú de ánimos abierto junto al token de Elena, que examina un libro con una lupa"><br><sub>El <b>menú de ánimos</b> del token: el jugador elige; el máster ve además «Variantes…».</sub></td>
-<td width="50%"><img src="docs/img/animos-variantes.webp" alt="Ventana Variantes de Elena Varela con una imagen por ánimo"><br><sub><b>Variantes…</b>: el máster pone una imagen por ánimo a cada personaje.</sub></td>
+<td width="50%"><img src="docs/img/variantes.webp" alt="Ventana Variantes de ánimo: una fila por personaje y una columna por ánimo, con filtros"><br><sub><b>Variantes de ánimo</b>: todos los personajes y sus imágenes en una tabla, con búsqueda y filtros (con variantes, incompletos, todos, tipo de actor).</sub></td>
 </tr>
 </table>
 
 <details><summary><b>Cómo se usan los ánimos</b> (3 pasos)</summary>
 
-1. **Imágenes de cada personaje** (máster): en la ficha del actor, menú ⋮ de la cabecera › **Variantes…**; o en la escena, clic derecho sobre el token › máscaras › **Variantes…**. Una imagen por ánimo, encuadrada como la original (cuerpo entero, pies a la misma altura). Se guardan en el actor y valen para todos sus tokens.
+1. **Imágenes de cada personaje** (máster): ventana **Variantes de ánimo**, que se abre desde la pestaña **Actores** (botón de arriba), desde el menú ⋮ de la ficha del actor, desde el menú del token (clic derecho › máscaras) o desde la barra (controles › Variantes de ánimo). Pulsa una casilla para elegir la imagen; un personaje no tiene que tener todos los ánimos. Una imagen por ánimo, encuadrada como la original (cuerpo entero, pies a la misma altura). Se guardan en el actor y valen para todos sus tokens.
 2. **Qué ánimos hay en la partida**: barra de Dirección › controles › **Editor** › pestaña **Global** › «Ánimos de las figuras» (añadir, renombrar, icono, quitar).
 3. **Ánimo de una escena** (opcional): **Editor** › pestaña **Escena** › «Ánimo al mostrar». Lo reciben, al mostrar la escena o al colocarlas, las figuras que tienen esa variante.
 
@@ -87,6 +87,9 @@ Los jugadores cambian el suyo con clic derecho sobre su token › máscaras.
 <tr>
 <td width="50%"><img src="docs/img/markers.webp" alt="Panel de marcadores con reloj e hitos"><br><sub><b>Marcadores</b>: reloj de las siete lámparas e hitos secretos.</sub></td>
 <td width="50%"><img src="docs/img/perspectiva.webp" alt="Pestaña Perspectiva con el método pasillo o calle"><br><sub><b>Pasillo o calle</b>: dibujas el fondo y las líneas esquina a esquina, como en un dibujo, fijan el punto de fuga, el horizonte y la escala. Arriba, los seis métodos y los pasos del elegido.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/img/hitos-relojes.webp" alt="Editor, pestaña Global: hitos en dos columnas y relojes en tarjetas con sus frases"><br><sub><b>Hitos y relojes</b> en el editor (pestaña Global): cada hito en una línea; cada reloj con sus casillas, si es visible, si avisa a la mesa y las frases al avanzar.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/suelo.webp" alt="Editor con un rectángulo de suelo dibujado en perspectiva sobre la imagen"><br><sub><b>Rectángulo de suelo</b> (recomendado): cuatro esquinas sobre algo rectangular del suelo y su ancho real; el horizonte y la escala salen solos y la silueta de prueba sigue al cursor.</sub></td>
@@ -200,7 +203,7 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 | 🔉 **Mix** | Volume, **Reading mode** (ducks the background), Stop audio and **ambience** light/dim/dark (lighting and volume at once, remembered per scene). |
 | 📏 **Size bar** | A px slider (editable maximum) that works live on **All** or **Selected** tokens; turn toward movement and remove the movement ruler, for every token in the scene. |
 | 🧍 **Figures in perspective** | Place PCs and NPCs on the **real floor** of the background at the size their depth calls for, recomputed while dragging. The Perspective tab gathers **six calibration methods**, each with its explanation and steps: **floor rectangle** (recommended), **corridor or street** (vanishing point), **two people**, **object of known size**, **by hand** and **no perspective** for top-down maps. With any of them: **fine size adjustment**, a **test silhouette** that follows the cursor, **placement points** and **raised planes** (platforms, balconies, stairs) with their own scale. It measures each token’s transparency to plant the feet where they belong and draws the nearest figure in front. |
-| 🎭 **Figure moods** | The GM prepares **variants** of each character (scared, combat, investigation, wounded, cheerful… or any moods you like, editable per world) and each player switches theirs with one click from the **token menu** (right click › masks). Each scene can set a mood for everyone when it is shown. The figure keeps its feet and visible height even if the variant is framed differently. |
+| 🎭 **Figure moods** | The GM prepares **variants** of each character (scared, combat, investigation, wounded, cheerful… or any moods you like, editable per world) in a single window, **Mood variants** (Actors tab), and each player switches theirs with one click from the **token menu** (right click › masks). Each scene can set a mood for everyone when it is shown. The figure keeps its feet and visible height even if the variant is framed differently. |
 | 🕯️ **Markers** | **Milestones** the GM achieves (each one is revealed to the table or stays secret) and **clocks** of N segments, hidden or public clock by clock. Advancing a clock shows the table an **announcement** with its title and an optional line (Shift + click to write one on the spot). Draggable badge. |
 | 🖱️ **Put it anywhere** | Drag the whole bar with the **right mouse button**; the position is remembered and can be reset. Menus close when you click outside. |
 | 🪟 **Styles** | **Liquid Glass** (default) or Classic, with or without background, compact or folded. |
@@ -214,13 +217,13 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 <table>
 <tr>
 <td width="50%"><img src="docs/img/animos-en.webp" alt="Mood menu open next to Elena's token, who examines a book with a magnifying glass"><br><sub>The token's <b>mood menu</b>: the player picks; the GM also sees “Variants…”.</sub></td>
-<td width="50%"><img src="docs/img/animos-variantes-en.webp" alt="Elena Varela's variants window with one image per mood"><br><sub><b>Variants…</b>: the GM sets one image per mood for each character.</sub></td>
+<td width="50%"><img src="docs/img/variantes-en.webp" alt="Mood variants window: one row per character and one column per mood, with filters"><br><sub><b>Mood variants</b>: every character and their images in one table, with search and filters (with variants, incomplete, all, actor type).</sub></td>
 </tr>
 </table>
 
 <details><summary><b>How to use moods</b> (3 steps)</summary>
 
-1. **Each character's images** (GM): in the actor sheet, header ⋮ menu › **Variants…**; or in the scene, right click the token › masks › **Variants…**. One image per mood, framed like the original (full body, feet at the same height). They are stored on the actor and apply to all its tokens.
+1. **Each character's images** (GM): the **Mood variants** window, opened from the **Actors** tab (button at the top), the actor sheet's ⋮ menu, the token menu (right click › masks) or the bar (controls › Mood variants). Click a cell to pick the image; a character doesn't need every mood. One image per mood, framed like the original (full body, feet at the same height). They are stored on the actor and apply to all its tokens.
 2. **Which moods the world has**: Direction bar › controls › **Editor** › **Global** tab › “Figure moods” (add, rename, icon, remove).
 3. **A scene's mood** (optional): **Editor** › **Scene** tab › “Mood when shown”. Figures that have that variant take it when the scene is shown or when they are placed.
 
@@ -231,6 +234,9 @@ Players switch theirs with right click on their token › masks.
 <tr>
 <td width="50%"><img src="docs/img/motifs-en.webp" alt="Motifs menu"><br><sub><b>Motifs</b>, editable per world; press the active one to return to the scene music.</sub></td>
 <td width="50%"><img src="docs/img/markers-en.webp" alt="Markers panel with clocks and milestones, and the figures menu"><br><sub><b>Markers</b> (three clocks and the evidence milestones) and the <b>Figures</b> menu with the size bar.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/img/hitos-relojes-en.webp" alt="Editor, Global tab: milestones in two columns and clocks as cards with their lines"><br><sub><b>Milestones and clocks</b> in the editor (Global tab): each milestone on one line; each clock with its segments, whether it is visible, whether it tells the table, and its lines on advance.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/perspectiva-en.webp" alt="Perspective tab with the corridor or street method"><br><sub><b>Corridor or street</b>: you draw the far end and the corner-to-corner lines, as in a drawing, fix the vanishing point, the horizon and the scale. On top, the six methods and the chosen one’s steps.</sub></td>

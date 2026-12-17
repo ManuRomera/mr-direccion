@@ -386,7 +386,58 @@
 .mrd-mood:hover,.mrd-mood:focus-visible{background:rgba(202,166,107,.22)}
 .mrd-mood.is-on{background:rgba(202,166,107,.85);color:#1a1620}
 .mrd-mood-edit{border-top:1px solid rgba(202,166,107,.3);border-radius:0 0 7px 7px;margin-top:2px;opacity:.85}
-.mrd-moods-dialog .mrd-mood-row{display:grid;grid-template-columns:64px 130px 1fr auto;align-items:center;gap:8px;margin:4px 0}
-/* La figura ocupa el centro del token cuadrado: se recortan los lados vacíos para que se vea de cuerpo entero y grande. */
-.mrd-moods-dialog .mrd-mood-row img{width:64px;height:96px;object-fit:cover;object-position:50% 100%;border:0;background:rgba(0,0,0,.25);border-radius:6px}
-.mrd-moods-dialog .mrd-mood-row button{width:auto;flex:0}
+
+/* Hitos y relojes del editor (0.17): un hito por línea en rejilla; cada reloj, una tarjeta con las opciones en línea y las frases a todo el ancho. */
+.mrd-editor .mrd-ms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:6px 16px;margin:4px 0 8px}
+.mrd-editor .mrd-ms{display:flex;align-items:center;gap:6px;min-width:0}
+.mrd-editor .mrd-ms>input{flex:1;min-width:0}
+.mrd-editor .mrd-chip{display:inline-flex;align-items:center;gap:5px;flex:none;padding:2px 8px 2px 4px;border-radius:999px;border:1px solid rgba(202,166,107,.3);font-size:12px;white-space:nowrap;cursor:pointer}
+.mrd-editor .mrd-chip:has(input:checked){background:rgba(202,166,107,.18);border-color:rgba(202,166,107,.7)}
+.mrd-editor .mrd-chip input{margin:0}
+.mrd-editor .mrd-clock-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px;margin:4px 0 8px}
+.mrd-editor .mrd-clock-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:10px;border:1px solid rgba(202,166,107,.22);background:rgba(10,9,14,.25)}
+.mrd-editor .mrd-clock-head{display:flex;align-items:center;gap:6px}
+.mrd-editor .mrd-clock-head>input{flex:1;min-width:0}
+.mrd-editor .mrd-seg{display:inline-flex;align-items:center;gap:4px;flex:none;opacity:.95}
+.mrd-editor .mrd-seg input{width:52px;text-align:center}
+.mrd-editor .mrd-clock-opts{display:flex;flex-wrap:wrap;gap:6px}
+.mrd-editor .mrd-phrases-l{display:flex;flex-direction:column;gap:3px;font-size:11px;opacity:.95}
+.mrd-editor textarea.mrd-phrases{font-family:inherit;font-size:13px;line-height:1.35;min-height:calc(3 * 1.35em + 10px);max-height:14em;field-sizing:content;resize:vertical}
+
+/* Ventana «Variantes de ánimo» (0.17): personajes en filas, ánimos en columnas; la primera columna y la cabecera quedan fijas al desplazarse. */
+.mrd-variants .window-content{padding:0;overflow:hidden;background:#211c28;color:#f4e9d2}
+.mrd-vt{display:flex;flex-direction:column;height:100%;min-height:0}
+.mrd-vt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 6px}
+.mrd-vt-tools input[type=search]{flex:1 1 180px;min-width:140px}
+.mrd-variants input,.mrd-variants select{color:#f4e9d2;background:rgba(10,9,14,.55);border:1px solid rgba(202,166,107,.4);border-radius:7px;padding:4px 7px;height:auto;min-height:28px}
+.mrd-variants select option{background:#201c27}
+.mrd-variants button:not(.header-control){color:#f4e9d2;background:linear-gradient(180deg,#3d2d3e,#2b2030);border:1px solid rgba(202,166,107,.4);border-radius:8px;cursor:pointer;width:auto;margin:0}
+.mrd-variants button:not(.header-control):hover{border-color:#caa66b}
+.mrd-vt-seg{display:inline-flex;border:1px solid rgba(202,166,107,.4);border-radius:8px;overflow:hidden}
+.mrd-vt-seg label{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;cursor:pointer;font-size:12px;white-space:nowrap}
+.mrd-vt-seg label+label{border-left:1px solid rgba(202,166,107,.3)}
+.mrd-vt-seg input{position:absolute;opacity:0;pointer-events:none}
+.mrd-vt-seg label:has(input:checked){background:rgba(202,166,107,.25)}
+.mrd-vt-seg label:has(input:focus-visible){outline:2px solid #caa66b;outline-offset:-2px}
+.mrd-variants .mrd-hint{margin:0 12px 6px;font-size:12px;opacity:.85}
+.mrd-vt-body{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}
+.mrd-vt-body table{width:auto;border-collapse:separate;border-spacing:0;margin:0;background:none;border:0}
+.mrd-vt-body thead th{position:sticky;top:0;z-index:2;background:#2a2333;padding:6px 8px;font-size:12px;font-weight:600;white-space:nowrap;text-align:center;border-bottom:1px solid rgba(202,166,107,.35)}
+.mrd-vt-body thead th:first-child{left:0;z-index:3;text-align:left}
+.mrd-vt-body tbody th{position:sticky;left:0;z-index:1;background:#241e2b;text-align:left;font-weight:normal;padding:4px 8px;border-bottom:1px solid rgba(202,166,107,.12)}
+.mrd-vt-body tr[hidden]{display:none}
+.mrd-vt-who{display:flex;align-items:center;gap:8px;min-width:170px}
+.mrd-vt-who img{width:40px;height:60px;object-fit:cover;object-position:50% 100%;border:0;border-radius:6px;background:rgba(0,0,0,.3)}
+.mrd-vt-who span{display:flex;flex-direction:column;line-height:1.2}
+.mrd-vt-who small{font-size:11px;opacity:.7}
+.mrd-vt-who small.part{color:#e7b870;opacity:1}.mrd-vt-who small.full{color:#9fd39a;opacity:1}
+.mrd-vt-cell{position:relative;padding:4px;text-align:center;border-bottom:1px solid rgba(202,166,107,.12)}
+.mrd-variants button.mrd-vt-pick{display:grid;place-items:center;width:64px;height:92px;padding:0;overflow:hidden;border-radius:8px;background:rgba(10,9,14,.4);border:1px dashed rgba(202,166,107,.45)}
+.mrd-variants .mrd-vt-cell.has button.mrd-vt-pick{border-style:solid}
+.mrd-vt-pick img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;border:0}
+.mrd-variants button.mrd-vt-clear{position:absolute;top:0;right:0;display:none;width:22px;height:22px;min-height:0;padding:0;line-height:20px;border-radius:50%;font-size:11px}
+.mrd-vt-cell:hover .mrd-vt-clear,.mrd-vt-cell:focus-within .mrd-vt-clear{display:block}
+.mrd-vt-empty{padding:16px;opacity:.75}
+.mrd-vt-open{flex:1 1 100%;margin-top:4px}
+.mrd-vt-tools select{width:auto;flex:0 1 auto}
+.mrd-vt-body thead th:not(:first-child){min-width:76px}

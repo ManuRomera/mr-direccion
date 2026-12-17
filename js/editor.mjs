@@ -1,4 +1,5 @@
 import {moodLabel} from './moods.mjs';
+import {openVariants} from './variants.mjs';
 import {ID,sceneConfig,saveSceneConfig,clearSceneConfig,globalSettings,saveGlobal,importPack,exportPack,configuredScenes} from './store.mjs';
 import {normalizeSceneConfig,normalizeSettings,DEFAULT_MOTIFS} from './core/schema.mjs';
 import {proposeConfig} from './core/autoconfig.mjs';
@@ -63,13 +64,14 @@ export class DirectionEditor extends ApplicationV2{
  }
  globalTab(g){
   const row=(kind,i,it,extra='')=>`<div class="mrd-row"><input data-gpath="${kind}.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(it.label)}">${extra}<button type="button" data-act="gdel" data-list="${kind}" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`;
-  const flag=(path,on,key)=>`<label class="mrd-flag"><input type="checkbox" data-gpath="${path}" data-bool ${on?'checked':''}> ${E(L(key))}</label>`;
+  // Casilla compacta: texto corto a la vista y la explicación completa al pasar el ratón.
+  const chip=(path,on,key,tip,icon)=>`<label class="mrd-chip" title="${E(L(tip))}"><input type="checkbox" data-gpath="${path}" data-bool ${on?'checked':''}><i class="fa-solid fa-${icon}" aria-hidden="true"></i> ${E(L(key))}</label>`;
   return `<div class="mrd-cols"><fieldset><legend>${E(L('Ed.Fade'))}</legend><label><input type="number" min="0.3" max="10" step=".5" data-gpath="fade" data-num value="${g.fade??3.5}"> s</label></fieldset>
   <fieldset class="wide"><legend>${E(L('Ed.GMotifs'))}</legend>${g.motifs.map((m,i)=>row('motifs',i,m,`<input class="icon" data-gpath="motifs.${i}.icon" value="${E(m.icon)}">${this.refField('g:motifs.'+i+'.music','sound',m.music,{test:'music'})}`)).join('')}<button type="button" data-act="gadd-motif"><i class="fa-solid fa-plus"></i> ${E(L('Ed.AddMotif'))}</button> <button type="button" data-act="gdefault-motifs">${E(L('Ed.DefaultMotifs'))}</button></fieldset>
   <fieldset class="wide"><legend>${E(L('Ed.GEffects'))}</legend>${g.effects.map((m,i)=>row('effects',i,m,`<input class="icon" data-gpath="effects.${i}.icon" value="${E(m.icon)}">${this.refField('g:effects.'+i+'.sound','sound',m.sound,{test:'fx'})}`)).join('')}<div class="mrd-dropzone" data-drop-add="g:effects" data-accept="sound">${E(L('Ed.DropSounds'))}</div></fieldset>
-  <fieldset class="wide"><legend>${E(L('Ed.GMoods'))}</legend><p class="mrd-hint">${E(L('Ed.GMoodsHint'))}</p>${g.moods.map((m,i)=>`<div class="mrd-row"><input data-gpath="moods.${i}.label" placeholder="${E(moodLabel(m))}" value="${E(m.label)}"><input class="icon" data-gpath="moods.${i}.icon" title="Font Awesome" value="${E(m.icon)}"><button type="button" data-act="gdel" data-list="moods" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`).join('')}<button type="button" data-act="gadd-mood"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset>
-  <fieldset><legend>${E(L('Ed.Milestones'))}</legend>${g.markers.milestones.map((m,i)=>`<div class="mrd-item">${row('markers.milestones',i,m)}<div class="mrd-opts">${flag(`markers.milestones.${i}.public`,m.public!==false,'Ed.MsPublic')}</div></div>`).join('')}<button type="button" data-act="gadd-milestone"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset>
-  <fieldset><legend>${E(L('Ed.Clocks'))}</legend>${g.markers.clocks.map((m,i)=>`<div class="mrd-item">${row('markers.clocks',i,m,`<input class="mrd-narrow" type="number" min="2" max="12" data-gpath="markers.clocks.${i}.segments" data-num value="${m.segments}" title="${E(L('Ed.Segments'))}">`)}<div class="mrd-opts">${flag(`markers.clocks.${i}.public`,m.public===true,'Ed.ClockPublic')}${flag(`markers.clocks.${i}.announce`,m.announce===true,'Ed.ClockAnnounce')}</div><textarea class="mrd-phrases" rows="2" data-gpath="markers.clocks.${i}.phrases" data-lines placeholder="${E(L('Ed.ClockPhrases'))}">${E((m.phrases??[]).join('\n'))}</textarea></div>`).join('')}<button type="button" data-act="gadd-clock"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset></div>`;
+  <fieldset class="wide"><legend>${E(L('Ed.GMoods'))}</legend><p class="mrd-hint">${E(L('Ed.GMoodsHint'))}</p>${g.moods.map((m,i)=>`<div class="mrd-row"><input data-gpath="moods.${i}.label" placeholder="${E(moodLabel(m))}" value="${E(m.label)}"><input class="icon" data-gpath="moods.${i}.icon" title="Font Awesome" value="${E(m.icon)}"><button type="button" data-act="gdel" data-list="moods" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`).join('')}<button type="button" data-act="gadd-mood"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button> <button type="button" data-act="variants"><i class="fa-solid fa-masks-theater"></i> ${E(L('Var.Open'))}</button></fieldset>
+  <fieldset class="wide"><legend>${E(L('Ed.Milestones'))}</legend><div class="mrd-ms-list">${g.markers.milestones.map((m,i)=>`<div class="mrd-ms"><input data-gpath="markers.milestones.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(m.label)}" aria-label="${E(L('Ed.Label'))}">${chip(`markers.milestones.${i}.public`,m.public!==false,'Ed.MsPublicShort','Ed.MsPublic','eye')}<button type="button" data-act="gdel" data-list="markers.milestones" data-i="${i}" title="${E(L('Ed.Delete'))}"><i class="fa-solid fa-trash"></i></button></div>`).join('')}</div><button type="button" data-act="gadd-milestone"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset>
+  <fieldset class="wide"><legend>${E(L('Ed.Clocks'))}</legend><div class="mrd-clock-list">${g.markers.clocks.map((m,i)=>{const n=(m.phrases??[]).filter(Boolean).length;return `<div class="mrd-clock-card"><div class="mrd-clock-head"><input data-gpath="markers.clocks.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(m.label)}" aria-label="${E(L('Ed.Label'))}"><label class="mrd-seg" title="${E(L('Ed.Segments'))}"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><input type="number" min="2" max="12" data-gpath="markers.clocks.${i}.segments" data-num value="${m.segments}" aria-label="${E(L('Ed.Segments'))}"></label><button type="button" data-act="gdel" data-list="markers.clocks" data-i="${i}" title="${E(L('Ed.Delete'))}"><i class="fa-solid fa-trash"></i></button></div><div class="mrd-clock-opts">${chip(`markers.clocks.${i}.public`,m.public===true,'Ed.ClockPublicShort','Ed.ClockPublic','eye')}${chip(`markers.clocks.${i}.announce`,m.announce===true,'Ed.ClockAnnounceShort','Ed.ClockAnnounce','bullhorn')}</div><label class="mrd-phrases-l"><span>${E(L('Ed.ClockPhrasesShort',{n,total:m.segments}))}</span><textarea class="mrd-phrases" data-gpath="markers.clocks.${i}.phrases" data-lines title="${E(L('Ed.ClockPhrases'))}" placeholder="${E(L('Ed.ClockPhrases'))}">${E((m.phrases??[]).join('\n'))}</textarea></label></div>`;}).join('')}</div><button type="button" data-act="gadd-clock"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset></div>`;
  }
  html(){
   // Una sola pasada por las escenas por render (cada consulta normaliza la configuración de todas).
@@ -142,6 +144,7 @@ export class DirectionEditor extends ApplicationV2{
    case 'copy':{const src=sceneConfig(game.scenes.get(this.element.querySelector('.copy-from').value));if(!src)return;return this.commit(c=>{Object.assign(c,structuredClone({...src,ref:c.ref,thumb:c.thumb,name:c.name}));});}
    case 'unconfig':await clearSceneConfig(this.scene);return this.render();
    case 'clear-anchors':return this.stageCommit(s=>{s.anchors=[];});
+   case 'variants':return openVariants();
    case 'gadd-mood':return this.commitGlobal(g=>g.moods.push({id:'a'+Date.now().toString(36),label:L('Ed.NewMood'),icon:'face-meh'}));
    case 'gadd-motif':return this.commitGlobal(g=>g.motifs.push({id:'m'+Date.now().toString(36),label:L('Ed.NewMotif'),icon:'music',music:null}));
    case 'gdefault-motifs':return this.commitGlobal(g=>{const have=new Set(g.motifs.map(m=>m.id));for(const [id,es,en,icon] of DEFAULT_MOTIFS)if(!have.has(id))g.motifs.push({id,label:game.i18n.lang==='es'?es:en,icon,music:null});});
@@ -169,10 +172,10 @@ export class DirectionEditor extends ApplicationV2{
  _onRender(ctx,o){super._onRender?.(ctx,o);this.element.querySelector('.mrd-file')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)this.importFile(f);});}
 }
 let instance=null;
-export function openEditor(sceneId){
+export function openEditor(sceneId,{tab=null}={}){
  if(!game.user.isGM)return null;
- if(instance?.rendered){if(sceneId){instance.sceneId=sceneId;instance.render();}instance.bringToFront?.();return instance;}
- instance=new DirectionEditor(sceneId?{sceneId}:{});instance.render({force:true});return instance;
+ if(instance?.rendered){if(sceneId)instance.sceneId=sceneId;if(tab)instance.tab=tab;if(sceneId||tab)instance.render();instance.bringToFront?.();return instance;}
+ instance=new DirectionEditor(sceneId?{sceneId}:{});if(tab)instance.tab=tab;instance.render({force:true});return instance;
 }
 export class EditorMenu extends ApplicationV2{
  static DEFAULT_OPTIONS={id:'mr-direccion-menu',window:{title:'MRDIR.Ed.Title'},position:{width:10,height:10}};

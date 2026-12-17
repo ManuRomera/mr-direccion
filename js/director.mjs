@@ -1,4 +1,5 @@
 import {ID,configuredScenes,sceneConfig,globalSettings,saveSceneConfig,saveGlobal} from './store.mjs';
+import {toFront} from './windows.mjs';
 import {find,labelOf,soundInfo,isPlaying,imageSrc} from './refs.mjs';
 import {imageRect,IMAGE_POS} from './core/images.mjs';
 import {pickSound} from './picker.mjs';
@@ -25,7 +26,7 @@ const pressed=(s,v)=>`aria-pressed="${!!v}"`;
 function btn(action,arg,text,icon,extra='',cls=''){return `<button type="button" class="mrd-btn ${cls}" data-mrd-action="${action}" data-mrd-arg="${E(arg)}" title="${E(text)}" ${extra}><i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${E(text)}</span></button>`;}
 export async function dispatch(action,arg=''){
  if(!game.user.isGM)return false;
- const free=['read','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient'];
+ const free=['variants','read','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient'];
  if(!free.includes(action)&&!activeGM()){warn('ActiveGM');return false;}
  arg=arg.replace(/(^|~)@(?=~|$)/g,'$1'+(subject()?.id??''));
  const scene=sceneById(arg.split('~')[0]);
@@ -37,6 +38,7 @@ export async function dispatch(action,arg=''){
   case 'recenter':await game.settings.set(ID,game.settings.get(ID,'orient')==='v'?'posV':'pos',null);applyPos();return true;
   case 'compact':await game.settings.set(ID,'compact',!game.settings.get(ID,'compact'));refresh();return true;
   case 'editor':game.modules.get(ID).api.openEditor(arg);return true;
+  case 'variants':game.modules.get(ID).api.openVariants();return true;
   case 'tutorial':game.modules.get(ID).api.startTutorial();return true;
   case 'markers':toggleMarkersPanel();return true;
   case 'view':if(scene){selectedId=scene.id;await scene.view();refresh();}return true;
@@ -194,7 +196,7 @@ function render(){
  const target=sizeTarget(),maxPx=sizeMax(),nTok=targetTokens(sel,target).length;
  const seg=t=>`<button type="button" class="mrd-segbtn ${target===t?'is-on':''}" data-mrd-action="size-target" data-mrd-arg="${t}" aria-pressed="${target===t}">${E(L('Target_'+t))}</button>`;
  const figs=`<details data-menu="figures"><summary class="mrd-btn"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>${E(L('Figures'))}</span></summary><div class="mrd-menu mrd-figures-menu"><p><strong>${E(L('Figures'))}</strong></p>${cfg.figures.length?`<p>${btn('figures',sel.id,L('PlaceAll'),'people-group')}</p><p>${cfg.figures.map((f,i)=>btn('figure',sel.id+'~'+i,f.label||labelOf(f.ref,'actor'),'person')).join('')}</p>`:`<p class="mrd-status">${E(L('NoFigures'))}</p>`}<div class="mrd-size"><p><strong>${E(L('TokenSize'))}</strong></p><div class="mrd-seg2" role="group" aria-label="${E(L('SizeOn'))}">${seg('all')}${seg('selected')}</div><input type="range" class="mrd-size-range" min="20" max="${maxPx}" step="5" value="${Math.min(o.tokenPixels,maxPx)}" aria-label="${E(L('TokenSize'))}"><div class="mrd-size-nums"><label>${E(L('SizeValue'))} <input type="number" class="mrd-size-val" min="20" max="${maxPx}" step="5" value="${o.tokenPixels}"> px</label><label>${E(L('SizeMax'))} <input type="number" class="mrd-size-max" min="100" max="4000" step="50" value="${maxPx}"> px</label></div><p class="mrd-status">${E(L('SizeCount',{n:nTok}))} ${E(L(target==='selected'&&!nTok?'SizeNoSel':'TokenSizeHelp'))}</p><p>${btn('resize',sel.id,L('ResizeAll'),'up-right-and-down-left-from-center')}</p></div>${[['depthScale'],['rotate'],['hideTrails'],['cover']].map(([k])=>`<label><input type="checkbox" data-mrd-option="${k}" ${(k==='rotate'?!o.lockRotation:o[k])?'checked':''}> ${E(L('Opt_'+k))}</label>`).join('')}<p class="mrd-status">${E(L('DepthScaleHelp'))}</p></div></details>`;
- const mixMenu=`<details data-menu="mix"><summary class="mrd-btn mrd-icon" aria-label="${E(L('More'))}" title="${E(L('More'))}"><i class="fa-solid fa-sliders" aria-hidden="true"></i></summary><div class="mrd-menu"><p>${E(L('Mix'))}</p><label>${E(L('Level'))}<input type="range" min="0" max="1" step=".05" value="${E(m.level)}"></label><p class="mrd-status">${E(music?.name??'')} · ${E(L(playing?'Playing':'Stopped'))} · ${E(L('FadeInfo',{s:fadeSeconds()}))}</p><p><strong>${E(L('Ambient'))}</strong></p><p>${['light','dim','dark'].map(k=>btn('ambient',sel.id+'~'+k,L('Amb_'+k),{light:'sun',dim:'cloud-moon',dark:'moon'}[k],pressed(0,sel.getFlag(ID,'ambient')===k||(!sel.getFlag(ID,'ambient')&&cfg.ambient===k)))).join('')}</p><p>${btn('stop-effects',sel.id,L('StopEffects'),'stop')}${btn('recenter','',L('Recenter'),'arrows-to-dot')}</p><p>${btn('editor',sel.id,L('Editor'),'pen-ruler')}${btn('markers','',L('Markers'),'list-check')}${btn('tutorial','',L('Tutorial'),'graduation-cap')}</p><p class="mrd-status">${E(L('DragHint'))}</p></div></details>`;
+ const mixMenu=`<details data-menu="mix"><summary class="mrd-btn mrd-icon" aria-label="${E(L('More'))}" title="${E(L('More'))}"><i class="fa-solid fa-sliders" aria-hidden="true"></i></summary><div class="mrd-menu"><p>${E(L('Mix'))}</p><label>${E(L('Level'))}<input type="range" min="0" max="1" step=".05" value="${E(m.level)}"></label><p class="mrd-status">${E(music?.name??'')} · ${E(L(playing?'Playing':'Stopped'))} · ${E(L('FadeInfo',{s:fadeSeconds()}))}</p><p><strong>${E(L('Ambient'))}</strong></p><p>${['light','dim','dark'].map(k=>btn('ambient',sel.id+'~'+k,L('Amb_'+k),{light:'sun',dim:'cloud-moon',dark:'moon'}[k],pressed(0,sel.getFlag(ID,'ambient')===k||(!sel.getFlag(ID,'ambient')&&cfg.ambient===k)))).join('')}</p><p>${btn('stop-effects',sel.id,L('StopEffects'),'stop')}${btn('recenter','',L('Recenter'),'arrows-to-dot')}</p><p>${btn('editor',sel.id,L('Editor'),'pen-ruler')}${btn('variants','',L('Var.Open'),'masks-theater')}${btn('markers','',L('Markers'),'list-check')}${btn('tutorial','',L('Tutorial'),'graduation-cap')}</p><p class="mrd-status">${E(L('DragHint'))}</p></div></details>`;
  const cueBtn=(ok,playArg,assignArg,label,icon,on)=>ok?btn('effect',playArg,label,on?'volume-high':icon,pressed(0,on),'mrd-chip'+(on?' is-on':'')):btn('assign',assignArg,label,icon,'aria-disabled="true"','mrd-chip mrd-off').replace(/title="[^"]*"/,`title="${E(label+' · '+noAudio)}"`);
  const chips=[...cfg.cues.map((c,i)=>cueBtn(!!soundInfo(c.sound,sel),sel.id+'~'+i,'cue~'+sel.id+'~'+i,c.label||find(c.sound,'sound',sel)?.name||'—',c.icon||'wave-square',isPlaying(c.sound,'fx',sel))),
   ...g.effects.map(e=>cueBtn(!!soundInfo(e.sound,sel),'g~'+e.id,'geffect~'+e.id,e.label||find(e.sound,'sound',sel)?.name||'—',e.icon||'wave-square',isPlaying(e.sound,'fx',sel))),
@@ -226,7 +228,7 @@ function build(){
   const it=e.target.closest('.mrd-scene-item');if(!it||it.contains(e.relatedTarget))return;hide();
   timer=setTimeout(()=>{
    const src=it.dataset.thumb;if(!src||!it.isConnected)return;
-   preview=document.createElement('div');preview.className='mrd-scene-preview';preview.innerHTML=`<img src="${E(src)}" alt=""><span>${E(it.textContent)}</span>`;document.body.append(preview);
+   preview=document.createElement('div');preview.className='mrd-scene-preview';preview.style.zIndex=String(Number(bar.style.zIndex||0)+1||200);preview.innerHTML=`<img src="${E(src)}" alt=""><span>${E(it.textContent)}</span>`;document.body.append(preview);
    const place=()=>{const r=it.getBoundingClientRect(),b=preview.getBoundingClientRect(),p=previewPlace(r,b,[innerWidth,innerHeight]);preview.style.left=p.x+'px';preview.style.top=p.y+'px';};
    place();preview.querySelector('img').addEventListener('load',place);
   },1000);
@@ -235,6 +237,8 @@ function build(){
  bar.addEventListener('click',e=>{if(e.target.closest('.mrd-scene-item')){hide();bar.querySelector('details[data-menu=scenes]')?.removeAttribute('open');}},true);
  bar.addEventListener('toggle',e=>{if(!e.target.open)hide();else if(e.target.matches('details[data-menu=scenes]'))e.target.querySelector('.mrd-scene-item.is-current')?.scrollIntoView({block:'center'});},true);
  // Solo los menús de la barra: los grupos de carpetas dentro del menú de escenas no se cierran al hacer clic fuera (la carpeta actual debe seguir abierta).
+ // Sus menús se despliegan por delante de las fichas y demás ventanas abiertas.
+ bar.addEventListener('pointerdown',()=>toFront(bar),true);bar.addEventListener('toggle',e=>{if(e.target.open)toFront(bar);},true);
  closeOnOutside(()=>bar,'details[data-menu][open]');
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-mrd-action]');if(!b)return;e.preventDefault();if(b.dataset.mrdAction==='assign')for(const d of bar.querySelectorAll('details[open]'))d.open=false;dispatch(b.dataset.mrdAction,b.dataset.mrdArg).catch(fail);});
  bar.addEventListener('input',e=>{if(e.target.matches('.mrd-size-range,.mrd-size-val'))liveSize(Number(e.target.value),e.target);if(e.target.matches('.mrd-scene-filter'))filterScenes(e.target);});

@@ -1,5 +1,6 @@
 import {ID,globalSettings,saveGlobal} from './store.mjs';
 import {E} from './core/ids.mjs';
+import {toFront} from './windows.mjs';
 import {panelSide} from './core/geometry.mjs';
 import {normalizeSettings} from './core/schema.mjs';
 import {milestonesState,milestonesProgress,clockState,clockAfterClick,clockEvent,publicMilestones,publicClocks} from './core/markers.mjs';
@@ -45,7 +46,7 @@ export function showClockToast(ev){
 }
 export function toggleMarkersPanel(force){
  if(!pill){ui.notifications.info(L('NoMarkers'));return;}
- panel.hidden=force??!panel.hidden;pill.setAttribute('aria-expanded',String(!panel.hidden));placePanel();
+ panel.hidden=force??!panel.hidden;pill.setAttribute('aria-expanded',String(!panel.hidden));placePanel();if(!panel.hidden){toFront(pill);toFront(panel);}
 }
 function placePanel(){
  if(!pill||!panel)return;const r=pill.getBoundingClientRect(),pw=panel.offsetWidth||310;
@@ -64,6 +65,7 @@ export function renderMarkers(){
   pill=document.createElement('button');pill.type='button';pill.id='mr-direccion-badge';document.body.append(pill);
   panel=document.createElement('aside');panel.id='mr-direccion-panel';panel.hidden=true;panel.setAttribute('role','region');document.body.append(panel);
   pill.addEventListener('click',()=>toggleMarkersPanel());
+  for(const el of [pill,panel])el.addEventListener('pointerdown',()=>{toFront(pill);toFront(panel);},true);
   applyPos=enableRightDrag(pill,{get:()=>game.settings.get(ID,'badgePos'),save:p=>game.settings.set(ID,'badgePos',p),onMove:placePanel});
   panel.addEventListener('click',async e=>{
    if(e.target.closest('[data-reset-pos]')){e.preventDefault();await game.settings.set(ID,'badgePos',null);applyPos();return;}

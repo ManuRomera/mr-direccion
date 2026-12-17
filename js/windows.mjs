@@ -20,6 +20,8 @@ export function fitWindow(app){
  app.setPosition(change);
 }
 let wait=0;
+/** Pone un elemento fijo (barra, panel) por delante de todas las ventanas, como si fuera una más. Las ventanas que se toquen después vuelven a quedar encima. */
+export function toFront(el){if(el)el.style.zIndex=String(foundry.applications.api.ApplicationV2._maxZ+1);}
 export function refitWindows(){clearTimeout(wait);wait=setTimeout(()=>{for(const app of foundry.applications.instances.values())fitWindow(app);},150);}
 export function registerWindows(){
  game.settings.register(ID,'windowScale',{name:'MRDIR.Set.WinScale',hint:'MRDIR.Set.WinScaleHint',scope:'client',config:true,type:Number,default:0,range:{min:0,max:150,step:5},onChange:refitWindows});

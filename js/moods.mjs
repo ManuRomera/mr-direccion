@@ -2,6 +2,7 @@ import {ID,globalSettings,sceneConfig} from './store.mjs';
 import {MOOD_NORMAL} from './core/schema.mjs';
 import {E} from './core/ids.mjs';
 import {L} from './ui.mjs';
+import {openVariants} from './variants.mjs';
 /** Ánimos de las figuras. El máster asigna a cada actor una imagen por ánimo (bandera `mr-direccion.moods` del actor: {id: ruta});
  * quien controla el token cambia de ánimo desde el HUD (clic derecho). La imagen original se guarda en el token (`moodBase`) para volver a «Normal». */
 const docOf=t=>t?.document??t;
@@ -29,27 +30,8 @@ export async function applySceneMood(scene){
  // mrdOldSrc: el reajuste por perspectiva busca los pies con las medidas de la imagen anterior.
  if(ch.length)await scene.updateEmbeddedDocuments('Token',ch,{mrdOldSrc:Object.fromEntries(ch.map(c=>[c._id,scene.tokens.get(c._id).texture.src]))});return ch.length;
 }
-/** Ventana del máster: una imagen por ánimo para el actor del token. */
-async function editVariants(doc){
- const actor=actorOf(doc);if(!actor)return;
- const v=variantsOf(doc),moods=globalSettings().moods;
- if(!moods.length)return ui.notifications.warn(L('Mood.NoMoods'));
- const row=m=>`<div class="mrd-mood-row"><img src="${E(v[m.id]||'icons/svg/mystery-man.svg')}" alt=""><label><i class="fa-solid fa-${E(m.icon)}" aria-hidden="true"></i> ${E(moodLabel(m))}</label><input type="text" data-mood="${E(m.id)}" value="${E(v[m.id]??'')}" placeholder="${E(L('Mood.Path'))}"><button type="button" data-pick="${E(m.id)}" title="${E(L('Mood.Pick'))}"><i class="fa-solid fa-folder-open"></i></button></div>`;
- const out=await foundry.applications.api.DialogV2.wait({
-  window:{title:L('Mood.Title',{name:actor.name}),icon:'fa-solid fa-masks-theater'},classes:['mrd-win','mrd-moods-dialog'],position:{width:560},
-  content:`<p class="mrd-hint">${E(L('Mood.Hint'))}</p>${moods.map(row).join('')}`,
-  render:(ev,dialog)=>{const root=(dialog?.element??ev?.target?.element);root?.addEventListener('click',e=>{
-   const b=e.target.closest('[data-pick]');if(!b)return;const input=root.querySelector(`[data-mood="${b.dataset.pick}"]`);
-   new foundry.applications.apps.FilePicker.implementation({type:'image',current:input.value,callback:path=>{input.value=path;input.closest('.mrd-mood-row').querySelector('img').src=path;}}).render(true);
-  });},
-  buttons:[{action:'ok',label:L('Mood.Save'),icon:'fa-solid fa-check',default:true,callback:(e,b,dialog)=>Object.fromEntries([...(dialog?.element??b.form).querySelectorAll('[data-mood]')].map(i=>[i.dataset.mood,i.value.trim()]))},{action:'cancel',label:L('Mood.Cancel')}],
-  rejectClose:false});
- if(!out||out==='cancel')return;
- // Se sustituye la lista entera: un ánimo vaciado desaparece.
- await actor.update({[`flags.${ID}.-=moods`]:null},{render:false});
- const keep=Object.fromEntries(Object.entries(out).filter(([,src])=>src));
- if(Object.keys(keep).length)await actor.setFlag(ID,'moods',keep);
-}
+/** Variantes de un personaje: abre la ventana central de variantes centrada en su actor (el del mundo, también para tokens sin vincular). */
+function editVariants(doc){const a=actorOf(doc);if(a)openVariants({actorId:a.id});}
 export function registerMoods(){
  // Botón «Variantes…» en la cabecera de la ficha del actor (solo el máster): no hace falta colocar el token.
  const sheetButton=actor=>({icon:'fa-solid fa-masks-theater',label:L('Mood.Edit'),onClick:()=>editVariants(actor)});

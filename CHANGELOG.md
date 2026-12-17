@@ -1,5 +1,13 @@
 # Cambios · Changelog
 
+## 0.17.0 (2026-12-17)
+- **Ventana «Variantes de ánimo»:** todos los personajes y sus variantes en una tabla, una fila por personaje y una columna por ánimo. Pulsas una casilla para elegir la imagen y la quitas con la ×. Tiene búsqueda y filtros: con variantes, incompletos (alguna pero no todas) o todos, y por tipo de actor. Un personaje no tiene que tener todos los ánimos. Se abre desde un botón en la pestaña **Actores**, desde el menú de la barra, desde el editor (Global), desde el menú ⋮ de la ficha y desde el menú del token, que ya la abren centrada en ese personaje.
+- **Menús de la barra por delante:** al usar la barra o el panel de marcadores, pasan por delante de las fichas y demás ventanas abiertas, en lugar de quedar detrás.
+- **Hitos y relojes del editor, más legibles:** cada hito ocupa una línea (en dos columnas si hay sitio) y cada reloj es una tarjeta con sus casillas, «Visible» y «Avisar» en línea, y las frases a todo el ancho, con letra normal y altura según el texto («3 de 10 casillas»).
+- **“Mood variants” window:** every character and their variants in one table, one row per character and one column per mood. Click a cell to pick the image and remove it with the ×. Search and filters: with variants, incomplete (some but not all) or all, and by actor type. A character doesn't need every mood. It opens from a button in the **Actors** tab, the bar menu, the editor (Global), the sheet ⋮ menu and the token menu, which now open it focused on that character.
+- **Bar menus in front:** when you use the bar or the markers panel, they come in front of sheets and other open windows instead of staying behind.
+- **Editor milestones and clocks, easier to read:** each milestone takes one line (two columns when there is room) and each clock is a card with its segments, “Visible” and “Announce” inline, and full-width lines in the normal font, sized to the text (“3 of 10 segments”).
+
 ## 0.16.1 (2026-12-17)
 - **Variantes desde la ficha del actor:** el máster las pone en el menú ⋮ de la cabecera de la ficha › **Variantes…**, sin colocar antes el token. En la ficha de un token sin vincular se guardan en el actor del mundo, como desde el token.
 - El README explica en tres pasos dónde se ponen las imágenes, la lista de ánimos y el ánimo de cada escena.
