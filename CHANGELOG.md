@@ -1,5 +1,11 @@
 # Cambios · Changelog
 
+## 0.16.1 (2026-12-17)
+- **Variantes desde la ficha del actor:** el máster las pone en el menú ⋮ de la cabecera de la ficha › **Variantes…**, sin colocar antes el token. En la ficha de un token sin vincular se guardan en el actor del mundo, como desde el token.
+- El README explica en tres pasos dónde se ponen las imágenes, la lista de ánimos y el ánimo de cada escena.
+- **Variants from the actor sheet:** the GM sets them in the sheet header ⋮ menu › **Variants…**, without placing the token first. In an unlinked token's sheet they are stored on the world actor, as from the token.
+- The README explains in three steps where images, the mood list and each scene's mood are set.
+
 ## 0.16.0 (2026-12-16)
 - **Ánimos de las figuras.** El máster prepara variantes de cada personaje (Asustado, Combate, Investigación, Herido, Alegre…) desde el menú del token: clic derecho › máscaras › **Variantes…**, una imagen por ánimo. Los jugadores cambian el ánimo de su figura con un clic desde ese mismo menú; solo ven los ánimos que tienen imagen. La lista de ánimos se edita por partida en el editor, pestaña Global (añadir, renombrar, cambiar el icono o quitar).
 - **Ánimo por escena:** en el editor, «Ánimo al mostrar» hace que las figuras con esa variante cambien al mostrar la escena o al colocarlas. Los jugadores pueden cambiarlo después.

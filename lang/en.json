@@ -288,6 +288,6 @@
  "MRDIR.Ed.MoodTip": "Mood the figures take when the scene is shown or when they are placed",
  "MRDIR.Ed.MoodHint": "Only figures with that variant change. Players can switch it afterwards.",
  "MRDIR.Ed.GMoods": "Figure moods",
- "MRDIR.Ed.GMoodsHint": "Each mood's images are assigned from the token: right click › masks › Variants…",
+ "MRDIR.Ed.GMoodsHint": "Each character's images per mood are set in its actor sheet (header menu › Variants…) or from the token: right click › masks › Variants…",
  "MRDIR.Ed.NewMood": "New mood"
 }

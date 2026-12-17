@@ -288,6 +288,6 @@
  "MRDIR.Ed.MoodTip": "Ánimo que reciben las figuras al mostrar la escena o al colocarlas",
  "MRDIR.Ed.MoodHint": "Solo cambia las figuras que tienen esa variante. Los jugadores pueden cambiarlo después.",
  "MRDIR.Ed.GMoods": "Ánimos de las figuras",
- "MRDIR.Ed.GMoodsHint": "Las imágenes de cada ánimo se asignan desde el token: clic derecho › máscaras › Variantes…",
+ "MRDIR.Ed.GMoodsHint": "Las imágenes de cada personaje se ponen en su ficha (menú de la cabecera › Variantes…) o desde el token: clic derecho › máscaras › Variantes…",
  "MRDIR.Ed.NewMood": "Nuevo ánimo"
 }

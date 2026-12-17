@@ -5,7 +5,8 @@ import {L} from './ui.mjs';
 /** Ánimos de las figuras. El máster asigna a cada actor una imagen por ánimo (bandera `mr-direccion.moods` del actor: {id: ruta});
  * quien controla el token cambia de ánimo desde el HUD (clic derecho). La imagen original se guarda en el token (`moodBase`) para volver a «Normal». */
 const docOf=t=>t?.document??t;
-const actorOf=doc=>game.actors?.get(doc?.actorId)??doc?.actor??null;
+// Un token o un actor (ficha). Las variantes viven siempre en el actor del mundo, también para tokens sin vincular.
+const actorOf=doc=>doc instanceof Actor?(doc.isToken?game.actors?.get(doc.token?.actorId)??doc:doc):game.actors?.get(doc?.actorId)??doc?.actor??null;
 export const variantsOf=doc=>actorOf(doc)?.getFlag?.(ID,'moods')??{};
 export const moodLabel=m=>m.label||(game.i18n.has(`MRDIR.Mood.${m.id}`)?L(`Mood.${m.id}`):m.id);
 const moodOf=doc=>doc.flags?.[ID]?.mood??MOOD_NORMAL;
@@ -50,6 +51,14 @@ async function editVariants(doc){
  if(Object.keys(keep).length)await actor.setFlag(ID,'moods',keep);
 }
 export function registerMoods(){
+ // Botón «Variantes…» en la cabecera de la ficha del actor (solo el máster): no hace falta colocar el token.
+ const sheetButton=actor=>({icon:'fa-solid fa-masks-theater',label:L('Mood.Edit'),onClick:()=>editVariants(actor)});
+ Hooks.on('getHeaderControlsApplicationV2',(app,controls)=>{
+  if(game.user.isGM&&app.document instanceof Actor)controls.push({...sheetButton(app.document),action:'mrdMoods'});
+ });
+ Hooks.on('getActorSheetHeaderButtons',(app,buttons)=>{
+  if(game.user.isGM&&app.actor)buttons.unshift({...sheetButton(app.actor),class:'mrd-moods',onclick:()=>editVariants(app.actor)});
+ });
  Hooks.on('renderTokenHUD',(hud,html)=>{
   const root=html instanceof HTMLElement?html:html?.[0],doc=hud.document??hud.object?.document;if(!root||!doc?.isOwner)return;
   const v=variantsOf(doc),moods=globalSettings().moods.filter(m=>v[m.id]);

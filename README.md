@@ -70,6 +70,15 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 </tr>
 </table>
 
+<details><summary><b>Cómo se usan los ánimos</b> (3 pasos)</summary>
+
+1. **Imágenes de cada personaje** (máster): en la ficha del actor, menú ⋮ de la cabecera › **Variantes…**; o en la escena, clic derecho sobre el token › máscaras › **Variantes…**. Una imagen por ánimo, encuadrada como la original (cuerpo entero, pies a la misma altura). Se guardan en el actor y valen para todos sus tokens.
+2. **Qué ánimos hay en la partida**: barra de Dirección › controles › **Editor** › pestaña **Global** › «Ánimos de las figuras» (añadir, renombrar, icono, quitar).
+3. **Ánimo de una escena** (opcional): **Editor** › pestaña **Escena** › «Ánimo al mostrar». Lo reciben, al mostrar la escena o al colocarlas, las figuras que tienen esa variante.
+
+Los jugadores cambian el suyo con clic derecho sobre su token › máscaras.
+</details>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/img/motifs.webp" alt="Menú de motivos"><br><sub><b>Motivos</b> editables por partida; pulsa el activo para volver a la música de la escena.</sub></td>
@@ -208,6 +217,15 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 <td width="50%"><img src="docs/img/animos-variantes-en.webp" alt="Elena Varela's variants window with one image per mood"><br><sub><b>Variants…</b>: the GM sets one image per mood for each character.</sub></td>
 </tr>
 </table>
+
+<details><summary><b>How to use moods</b> (3 steps)</summary>
+
+1. **Each character's images** (GM): in the actor sheet, header ⋮ menu › **Variants…**; or in the scene, right click the token › masks › **Variants…**. One image per mood, framed like the original (full body, feet at the same height). They are stored on the actor and apply to all its tokens.
+2. **Which moods the world has**: Direction bar › controls › **Editor** › **Global** tab › “Figure moods” (add, rename, icon, remove).
+3. **A scene's mood** (optional): **Editor** › **Scene** tab › “Mood when shown”. Figures that have that variant take it when the scene is shown or when they are placed.
+
+Players switch theirs with right click on their token › masks.
+</details>
 
 <table>
 <tr>
