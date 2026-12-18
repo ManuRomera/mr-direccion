@@ -85,7 +85,7 @@ export const PerspectiveTab={
   const pts=q=>q.map(p=>pct(p[0])+','+pct(p[1])).join(' '),shapes=[];
   if(m==='floor'&&this.fq)shapes.push([this.fq.quad,this.planeSel==null,false]);
   st.planes.forEach((p,i)=>shapes.push([this.planeSel===i&&this.pq?this.pq.quad:p.quad,this.planeSel===i,true]));
-  let g=shapes.map(([q,on,pl])=>`<polygon class="${on?'on':''} ${pl?'plane':''}" points="${pts(q)}"/>`).join('');
+  let g=(st.walk??[]).map(q=>`<polygon class="walk" points="${pts(q)}"/>`).join('')+shapes.map(([q,on,pl])=>`<polygon class="${on?'on':''} ${pl?'plane':''}" points="${pts(q)}"/>`).join('');
   const sel=shapes.find(x=>x[1])?.[0];
   if(sel){const [A,B,C,D]=sel;for(const [P,Q] of [[A,D],[B,C]])if(eye<P[1]-.005&&Q[1]>P[1])g+=`<line x1="${pct(Q[0])}" y1="${pct(Q[1])}" x2="${pct(P[0]+(P[0]-Q[0])*(P[1]-eye)/(Q[1]-P[1]))}" y2="${pct(eye)}"/>`;}
   return g;

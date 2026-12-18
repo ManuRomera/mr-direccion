@@ -401,3 +401,15 @@ test('ánimos: sin lista guardada queda null (valen los de serie); una lista vac
  assert.equal(normalizeSceneConfig({ref:'Scene.abcdefghijklmnop',mood:'combate'}).mood,'combate');
  assert.equal(normalizeSceneConfig({ref:'Scene.abcdefghijklmnop'}).mood,null);
 });
+import {snapFeet,onFloor} from '../js/core/perspective.mjs';
+import {normalizeSceneConfig as nsc} from '../js/core/schema.mjs';
+test('suelo pisable: los pies sobre un muro bajan al suelo; un plano por encima de la cámara (k<0) da figuras de verdad',()=>{
+ const st={eye:.5,k:1,walk:[[[0,.6],[1,.6],[1,1],[0,1]]],planes:[{quad:[[.4,.3],[.6,.3],[.6,.45],[.4,.45]],k:-1.5}]};
+ assert.ok(onFloor(st,.5,.8)&&onFloor(st,.5,.4)&&!onFloor(st,.1,.3));
+ const [x,y]=snapFeet(st,.1,.3);assert.ok(Math.abs(x-.1)<.02&&y>.6&&onFloor(st,x,y));
+ assert.deepEqual(snapFeet({eye:.5},.1,.1),[.1,.1]);
+ assert.ok(Math.abs(personHeight(st,.5,.4)-.15)<1e-9); // (.4−.5)·(−1.5)
+ const c=nsc({ref:{name:'x'},stage:{method:'manual',eye:.5,walk:[[[0,.6],[1,.6],[1,1],[.5,1.2],[0,1]]],planes:[{quad:[[.4,.3],[.6,.3],[.65,.4],[.6,.45],[.4,.45]],k:-1.5}]}},0,[],new Set());
+ assert.ok(Math.abs(personHeight({eye:.5,planes:[{quad:[[.4,.3],[.6,.3],[.6,.52],[.4,.52]],h:.2}]},.5,.51)-.2)<1e-9);
+ assert.equal(c.stage.walk[0].length,5);assert.equal(c.stage.planes[0].k,-1.5);assert.equal(c.stage.planes[0].widthM,null);
+});

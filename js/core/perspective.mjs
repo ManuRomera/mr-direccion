@@ -4,15 +4,37 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 /** La cabeza de una persona de pie queda en la línea de horizonte (eye): su altura en pantalla es (pies − eye) × alto.
  *  `visible` es la parte útil del token (margen transparente); `pixels` escala todo el reparto a la vez. */
 export function figureSize(stage,footY,height,pixels=360,width=Infinity,o=FIGURE_DEFAULTS,fx=null){
- const base=Math.max(.02,footY/height-stage.eye)*height/o.visible*planeK(stage,fx,footY/height)*(stage.fine??1)*(o.stature??1); // stature: estatura de la figura respecto a una persona (enano .75, mediano .6); k: calibración (1 sin ella); en un plano elevado, la del plano; fine: ajuste fino
+ const base=rawHeight(stage,fx,footY/height)*height/o.visible*(stage.fine??1)*(o.stature??1); // stature: estatura de la figura respecto a una persona (enano .75, mediano .6); k: calibración (1 sin ella); en un plano elevado, la del plano; fine: ajuste fino
  return Math.min(o.max,width,height,Math.max(o.min,base*(pixels/o.base)));
 }
 /** ¿Está el punto (x,y) —fracciones— dentro del cuadrilátero `q`? */
 export function inQuad(q,x,y){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [xi,yi]=q[i],[xj,yj]=q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
 /** Escala que corresponde a unos pies en (fx,fy): la del plano elevado (balcón, tarima, escalera) que los contiene o, si no, la de la escena. */
 export function planeK(stage,fx,fy){
- if(Number.isFinite(fx))for(const p of stage.planes??[])if(p.k>0&&inQuad(p.quad,fx,fy))return p.k;
+ // k<0: plano por encima de la cámara (lo alto de una escalinata): sus pies quedan sobre el horizonte y la cuenta cambia de signo.
+ if(Number.isFinite(fx))for(const p of stage.planes??[])if(Number.isFinite(p.k)&&p.k!==0&&inQuad(p.quad,fx,fy))return p.k;
  return stage.k??1;
+}
+/** Altura de una persona con los pies en (fx,fy), en fracción del alto y antes del ajuste fino. Un plano con `h` fija la altura sin mirar la profundidad:
+ *  para un estrado o lo alto de una escalinata visto casi de canto (a la altura de los ojos), donde la regla del horizonte no sirve. */
+export function rawHeight(stage,fx,fy){
+ if(Number.isFinite(fx))for(const p of stage.planes??[])if(p.h>0&&inQuad(p.quad,fx,fy))return p.h;
+ return Math.max(.02,(fy-stage.eye)*planeK(stage,fx,fy));
+}
+/** Suelo pisable: `stage.walk` = polígonos (fracciones) donde puede haber pies; los planos elevados también cuentan. Sin `walk`, todo vale. */
+export const onFloor=(stage,x,y)=>!stage?.walk?.length||[...stage.walk,...(stage.planes??[]).map(p=>p.quad)].some(q=>inQuad(q,x,y));
+/** Pies fuera del suelo (sobre un muro, en el vacío): el punto pisable más cercano, un pelo hacia dentro. `aspect` mide en proporciones reales. */
+export function snapFeet(stage,x,y,aspect=16/9){
+ if(onFloor(stage,x,y))return [x,y];
+ let best=null,d=Infinity;
+ for(const q of [...stage.walk,...(stage.planes??[]).map(p=>p.quad)])for(let i=0;i<q.length;i++){
+  const [ax,ay]=q[i],[bx,by]=q[(i+1)%q.length],dx=(bx-ax)*aspect,dy=by-ay,L=dx*dx+dy*dy;
+  const t=L?clamp((((x-ax)*aspect)*dx+(y-ay)*dy)/L,0,1):0,px=ax+(bx-ax)*t,py=ay+dy*t,dd=((px-x)*aspect)**2+(py-y)**2;
+  if(dd<d){d=dd;best=[px,py,q];}
+ }
+ // Un pelo hacia el centro del polígono para quedar dentro y no sobre el borde.
+ const [px,py,q]=best,cx=q.reduce((s,p)=>s+p[0],0)/q.length,cy=q.reduce((s,p)=>s+p[1],0)/q.length;
+ return [px+(cx-px)*.02,py+(cy-py)*.02];
 }
 export const depthFactor=(stage,footY,height,o=FIGURE_DEFAULTS)=>figureSize(stage,footY,height,o.base,Infinity,o)/o.base;
 export const STAGE_MODES=Object.freeze(['horizon','vanishing','none']);
@@ -64,7 +86,7 @@ export function effectiveStage(st,aspect=16/9){
  }
 }
 /** Altura de una persona (fracción del alto de la imagen) con los pies en (x,y): la que muestran la silueta de prueba y los puntos de colocación. */
-export const personHeight=(stage,x,y,pixels=360)=>stage?Math.max(0,y-stage.eye)*planeK(stage,x,y)*(stage.fine??1)*pixels/360:0;
+export const personHeight=(stage,x,y,pixels=360)=>stage?(rawHeight(stage,x,y)>.02?rawHeight(stage,x,y):0)*(stage.fine??1)*pixels/360:0;
 /** Escala de cada plano elevado con el horizonte de la escena (al cambiar el horizonte hay que recalcularlas). */
 export function syncPlanes(st,aspect=16/9,pixels=360){
  const s=effectiveStage(st,aspect);if(!s)return st.planes;

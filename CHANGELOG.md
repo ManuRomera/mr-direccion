@@ -1,5 +1,13 @@
 # Cambios · Changelog
 
+## 0.18.0 (2026-12-18)
+- **Suelo pisable:** cada escena puede marcar con polígonos (`stage.walk`) dónde se puede estar de pie. Si sueltas o arrastras una figura sobre un muro, una columna o el vacío, sus pies bajan al borde del suelo más cercano en lugar de quedarse flotando. La pestaña Perspectiva lo dibuja en verde discontinuo.
+- **Escaleras y tarimas con su altura:** un plano elevado puede llevar una altura fija de figura (`h`) en vez de una escala; sirve para escaleras, gradas y estrados que quedan a la altura de los ojos, donde la escala del suelo hacía las figuras diminutas. Los planos admiten ahora escala negativa (por encima de la cámara), hasta 16 por escena y polígonos de 3 a 32 puntos.
+- Probado en v13 y v14 con *MR · El Trono de la Sed*.
+- **Walkable floor:** each scene can mark where people can stand with polygons (`stage.walk`). If you drop or drag a figure onto a wall, a column or empty space, its feet move down to the nearest edge of the floor instead of floating. The Perspective tab draws it as a dashed green outline.
+- **Stairs and platforms with their own height:** a raised plane can carry a fixed figure height (`h`) instead of a scale, for stairs, tiers and daises at eye level, where the floor scale made figures tiny. Planes now accept a negative scale (above the camera), up to 16 per scene and polygons of 3 to 32 points.
+- Tested on v13 and v14 with *MR · El Trono de la Sed*.
+
 ## 0.17.5 (2026-12-18)
 - **Pausar los tokens animados de una escena o de todas:** en la barra, menú **Figuras › Tokens animados**, el máster tiene «Pausar los de esta escena» y «Pausar todos» (y sus «Reanudar»). Quedan como imagen fija para toda la mesa, también los que se coloquen después. Uno solo se sigue pausando o reanudando desde su menú (clic derecho), aunque la escena esté pausada; al pausar o reanudar la escena entera, o todas, se quitan esas excepciones. Para macros: `api.pauseSceneVideos()` y `api.pauseAllVideos()` (sin valor alternan; `true` o `false` fijan). Probado en v13 y v14.
 - **Pause a scene's animated tokens, or all of them:** in the bar's **Figures › Animated tokens** menu the GM has “Pause this scene's” and “Pause all” (and their “Resume”). They become a still image for the whole table, including tokens placed later. A single one can still be paused or resumed from its menu (right click), even if the scene is paused; pausing or resuming the whole scene, or all scenes, clears those exceptions. For macros: `api.pauseSceneVideos()` and `api.pauseAllVideos()` (no value toggles; `true` or `false` sets). Tested on v13 and v14.

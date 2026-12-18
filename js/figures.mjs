@@ -1,7 +1,7 @@
 import {ID,sceneConfig,saveSceneConfig} from './store.mjs';
 import {find} from './refs.mjs';
 import {facingAngle} from './core/geometry.mjs';
-import {figureOptions,stageLayout,rowLayout,depthPatch,sizePatch,coverPosition,missingCast,effectiveStage,vpAnchors,boxPatch,fullToken,FIGURE_DEFAULTS} from './core/perspective.mjs';
+import {figureOptions,stageLayout,rowLayout,depthPatch,snapFeet,sizePatch,coverPosition,missingCast,effectiveStage,vpAnchors,boxPatch,fullToken,FIGURE_DEFAULTS} from './core/perspective.mjs';
 import {normalizeSceneConfig} from './core/schema.mjs';
 import {figureMetrics} from './core/metrics.mjs';
 import {metricsOf,ensureMetrics} from './metrics.mjs';
@@ -117,7 +117,8 @@ export function registerFigureHooks(){
   token.updateSource({lockRotation:o.lockRotation});
   const stage=o.depthScale?stageOf(scene):null;if(!stage||token._source.flags?.[ID]?.placed||!isCast(scene,token))return;
   const unit=scene.grid.size||100,n=Math.min(o.tokenPixels,scene.height,scene.width)/unit;
-  const fo=figOpts(srcOf(token),token);token.updateSource(boxed(scene,depthPatch(scene,{width:n,height:n,x:token.x,y:token.y},o.tokenPixels,stage,{},fo),fo,token));
+  const fo=figOpts(srcOf(token),token),S=n*unit,[sx,sy]=snapFeet(stage,(token.x+S/2)/scene.width,(token.y+S*(1-fo.foot))/scene.height,scene.width/scene.height);
+  token.updateSource(boxed(scene,depthPatch(scene,{width:n,height:n,x:sx*scene.width-S/2,y:sy*scene.height-S*(1-fo.foot)},o.tokenPixels,stage,{},fo),fo,token));
  });
  // Al arrastrar una figura hacia el fondo se empequeñece; hacia el frente, crece. En v13 el movimiento fija width/height durante
  // la propia actualización, así que el reajuste es una segunda actualización, hecha por quien movió la ficha.
@@ -133,13 +134,15 @@ export function registerFigureHooks(){
   const go=()=>{
    const o=figOpts(srcOf(token),token),was=figOpts(old,token),unit=unitOf(scene),f=full(scene,cur,was),S=f.height*unit;
    if(swapped)f.y+=S*(o.foot-was.foot); // misma posición de los pies con la imagen nueva
+   // Pies sobre un muro o en el vacío: al suelo pisable más cercano (stage.walk).
+   if(stage){const [sx,sy]=snapFeet(stage,(f.x+S/2)/scene.width,(f.y+S*(1-o.foot))/scene.height,scene.width/scene.height);f.x=sx*scene.width-S/2;f.y=sy*scene.height-S*(1-o.foot);}
    let fig=f;
    if(!stage){ // sin perspectiva: la misma altura visible que tenía la figura
     const S2=S*was.visible/o.visible,feet=f.y+S*(1-o.foot);
     fig={x:f.x+S/2-S2/2,y:feet-S2*(1-o.foot),width:S2/unit,height:S2/unit};
    }
    const patch=boxed(scene,stage?depthPatch(scene,f,options().tokenPixels,stage,{},o):fig,o,token);
-   if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs((patch.sort??0)-(src.sort??0))<2&&Math.abs(patch.y-src.y)<1)return;
+   if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs((patch.sort??0)-(src.sort??0))<2&&Math.abs(patch.y-src.y)<1&&Math.abs(patch.x-src.x)<1)return;
    token.update(patch,{mrdDepth:true,animate:false}).catch(e=>console.warn(`${ID} | reajuste por profundidad`,e));
   };
   // Con las medidas estándar (imagen aún sin medir) el primer movimiento tras cargar la escena salía de otro tamaño: se espera a medirla.
