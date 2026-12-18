@@ -23,13 +23,28 @@ export async function setMood(token,id){
  const doc=docOf(token);if(!doc?.isOwner)return false;
  const p=moodPatch(doc,id);if(p)await doc.update(p,{mrdOldSrc:{[doc.id]:doc.texture.src}});return !!p;
 }
-/** Pausa del vídeo de un token (bandera `paused`, la ve toda la mesa): cada cliente congela el fotograma al dibujar el token
- * o al cambiar la bandera. Sigue puesta al cambiar de ánimo: el vídeo nuevo sale también quieto. */
-const pausedOf=doc=>!!doc?.flags?.[ID]?.paused;
+/** Pausa de los tokens de vídeo, en tres niveles (el más concreto manda): bandera `paused` del token, bandera `videosPaused`
+ * de la escena y ajuste de mundo `videosPaused`. Cada cliente congela el fotograma al dibujar el token o al cambiar cualquiera
+ * de los tres. Sigue puesta al cambiar de ánimo: el vídeo nuevo sale también quieto. */
+export const scenePaused=scene=>scene?.flags?.[ID]?.videosPaused??game.settings.get(ID,'videosPaused');
+const pausedOf=doc=>doc?.flags?.[ID]?.paused??scenePaused(doc?.parent);
 export async function setPaused(token,paused){
  const doc=docOf(token);if(!doc?.isOwner)return null;
  paused??=!pausedOf(doc);await doc.update({[`flags.${ID}.paused`]:paused});return paused;
 }
+const unsetTokens=scene=>{const ch=scene.tokens.filter(t=>t.flags?.[ID]?.paused!==undefined).map(t=>({_id:t.id,[`flags.${ID}.-=paused`]:null}));return ch.length?scene.updateEmbeddedDocuments('Token',ch):null;};
+/** Todos los vídeos de una escena (también los que se coloquen después); sin valor, alterna. Quita las pausas sueltas de sus tokens. */
+export async function pauseScene(scene,paused){
+ if(!game.user.isGM||!scene)return null;paused??=!scenePaused(scene);
+ await scene.update({[`flags.${ID}.videosPaused`]:paused});await unsetTokens(scene);return paused;
+}
+/** Todos los vídeos de todas las escenas; sin valor, alterna. Quita las pausas de escenas y tokens. */
+export async function pauseAll(paused){
+ if(!game.user.isGM)return null;paused??=!game.settings.get(ID,'videosPaused');
+ for(const s of game.scenes){if(s.flags?.[ID]?.videosPaused!==undefined)await s.update({[`flags.${ID}.-=videosPaused`]:null});await unsetTokens(s);}
+ await game.settings.set(ID,'videosPaused',paused);return paused;
+}
+export const applyPauseAll=()=>canvas?.tokens?.placeables.forEach(t=>applyPause(t));
 function applyPause(token,drawn=false){
  const v=token?.isVideo&&!token.isPreview?token.sourceElement:null;if(!v)return;
  if(!pausedOf(token.document)){if(!drawn&&v.paused)game.video.play(v,{volume:0}).catch(()=>{});return;}
@@ -49,7 +64,8 @@ export async function applySceneMood(scene){
 function editVariants(doc){const a=actorOf(doc);if(a)openVariants({actorId:a.id});}
 export function registerMoods(){
  Hooks.on('drawToken',t=>applyPause(t,true));
- Hooks.on('updateToken',(doc,ch)=>{if(foundry.utils.hasProperty(ch,`flags.${ID}.paused`))applyPause(doc.object);});
+ Hooks.on('updateToken',(doc,ch)=>{if(foundry.utils.hasProperty(ch,`flags.${ID}.paused`)||foundry.utils.hasProperty(ch,`flags.${ID}.-=paused`))applyPause(doc.object);});
+ Hooks.on('updateScene',(s,ch)=>{if(s===canvas?.scene&&ch.flags?.[ID]&&Object.keys(ch.flags[ID]).some(k=>/videosPaused/.test(k)))applyPauseAll();});
  // Botón «Variantes…» en la cabecera de la ficha del actor (solo el máster): no hace falta colocar el token.
  const sheetButton=actor=>({icon:'fa-solid fa-masks-theater',label:L('Mood.Edit'),onClick:()=>editVariants(actor)});
  Hooks.on('getHeaderControlsApplicationV2',(app,controls)=>{

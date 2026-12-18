@@ -3,6 +3,7 @@ import {toggleBar} from './director.mjs';
 import {toggleMarkersPanel,renderMarkers} from './markers.mjs';
 import {refreshDirector} from './director.mjs';
 import {DEFAULT_FIGURES} from './figures-defaults.mjs';
+import {applyPauseAll} from './moods.mjs';
 export function registerSettings(EditorMenu){
  const S=(k,d)=>game.settings.register(ID,k,d);
  S('showBar',{name:'MRDIR.Set.ShowBar',hint:'MRDIR.Set.ShowBarHint',scope:'client',config:true,type:Boolean,default:true,onChange:refreshDirector});
@@ -21,6 +22,7 @@ export function registerSettings(EditorMenu){
  S('editorState',{scope:'client',config:false,type:Object,default:{}});
  S('tutorialOffered',{scope:'client',config:false,type:Boolean,default:false});
  S('global',{scope:'world',config:false,type:Object,default:{},onChange:()=>renderMarkers()});
+ S('videosPaused',{scope:'world',config:false,type:Boolean,default:false,onChange:()=>{applyPauseAll();refreshDirector();}});
  S('mix',{scope:'world',config:false,type:Object,default:{level:.3,quiet:false}});
  S('figures',{scope:'world',config:false,type:Object,default:DEFAULT_FIGURES});
  S('markerState',{scope:'world',config:false,type:Object,default:{milestones:{},clocks:{}},onChange:()=>renderMarkers()});
