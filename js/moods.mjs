@@ -23,6 +23,21 @@ export async function setMood(token,id){
  const doc=docOf(token);if(!doc?.isOwner)return false;
  const p=moodPatch(doc,id);if(p)await doc.update(p,{mrdOldSrc:{[doc.id]:doc.texture.src}});return !!p;
 }
+/** Pausa del vídeo de un token (bandera `paused`, la ve toda la mesa): cada cliente congela el fotograma al dibujar el token
+ * o al cambiar la bandera. Sigue puesta al cambiar de ánimo: el vídeo nuevo sale también quieto. */
+const pausedOf=doc=>!!doc?.flags?.[ID]?.paused;
+export async function setPaused(token,paused){
+ const doc=docOf(token);if(!doc?.isOwner)return null;
+ paused??=!pausedOf(doc);await doc.update({[`flags.${ID}.paused`]:paused});return paused;
+}
+function applyPause(token,drawn=false){
+ const v=token?.isVideo&&!token.isPreview?token.sourceElement:null;if(!v)return;
+ if(!pausedOf(token.document)){if(!drawn&&v.paused)game.video.play(v,{volume:0}).catch(()=>{});return;}
+ // Antes del primer clic Foundry guarda el vídeo en `pending` y lo arrancaría al desbloquear.
+ for(const p of game.video.pending)if(p[0]===v)game.video.pending.delete(p);
+ // Al dibujarlo Foundry acaba de pedir play(): pausar ya rompería esa promesa (AbortError), así que se pausa al arrancar.
+ if(!drawn||v.paused)v.pause();else v.addEventListener('playing',()=>{if(pausedOf(token.document))v.pause();},{once:true});
+}
 /** Ánimo de la escena (editor): lo reciben al mostrarla, o al colocarlas, las figuras que tienen esa variante. */
 export async function applySceneMood(scene){
  const id=sceneConfig(scene)?.mood;if(!id||!game.user.isGM)return 0;
@@ -33,6 +48,8 @@ export async function applySceneMood(scene){
 /** Variantes de un personaje: abre la ventana central de variantes centrada en su actor (el del mundo, también para tokens sin vincular). */
 function editVariants(doc){const a=actorOf(doc);if(a)openVariants({actorId:a.id});}
 export function registerMoods(){
+ Hooks.on('drawToken',t=>applyPause(t,true));
+ Hooks.on('updateToken',(doc,ch)=>{if(foundry.utils.hasProperty(ch,`flags.${ID}.paused`))applyPause(doc.object);});
  // Botón «Variantes…» en la cabecera de la ficha del actor (solo el máster): no hace falta colocar el token.
  const sheetButton=actor=>({icon:'fa-solid fa-masks-theater',label:L('Mood.Edit'),onClick:()=>editVariants(actor)});
  Hooks.on('getHeaderControlsApplicationV2',(app,controls)=>{
@@ -43,6 +60,14 @@ export function registerMoods(){
  });
  Hooks.on('renderTokenHUD',(hud,html)=>{
   const root=html instanceof HTMLElement?html:html?.[0],doc=hud.document??hud.object?.document;if(!root||!doc?.isOwner)return;
+  const col=root.querySelector('.col.left')??root;
+  if(hud.object?.isVideo){
+   const on=pausedOf(doc),label=L(on?'Video.Resume':'Video.Pause'),b=document.createElement('button');
+   b.type='button';b.className=`control-icon mrd-video-pause ${on?'active':''}`;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',on);
+   b.innerHTML=`<i class="fa-solid fa-${on?'play':'pause'}" aria-hidden="true"></i>`;
+   b.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();await setPaused(doc);hud.render?.();});
+   col.append(b);
+  }
   const v=variantsOf(doc),moods=globalSettings().moods.filter(m=>v[m.id]);
   if(!moods.length&&!game.user.isGM)return;
   const cur=moodOf(doc),item=(id,icon,label)=>`<button type="button" class="mrd-mood ${cur===id?'is-on':''}" data-mood="${E(id)}" title="${E(label)}" aria-pressed="${cur===id}"><i class="fa-solid fa-${E(icon)}" aria-hidden="true"></i><span>${E(label)}</span></button>`;
@@ -56,6 +81,6 @@ export function registerMoods(){
    if(e.target.closest('[data-edit]')){hud.close?.();return editVariants(doc);}
    const b=e.target.closest('[data-mood]');if(b)await setMood(doc,b.dataset.mood);
   });
-  (root.querySelector('.col.left')??root).append(wrap);
+  col.append(wrap);
  });
 }

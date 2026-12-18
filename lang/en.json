@@ -275,6 +275,8 @@
  "MRDIR.Mood.herido": "Wounded",
  "MRDIR.Mood.alegre": "Cheerful",
  "MRDIR.Mood.Hud": "Figure mood",
+ "MRDIR.Video.Pause": "Pause animation",
+ "MRDIR.Video.Resume": "Resume animation",
  "MRDIR.Mood.Edit": "Mood variants…",
  "MRDIR.Mood.NoMoods": "No moods defined: create them in the Direction editor, Global tab.",
  "MRDIR.Ed.Mood": "Mood when shown",

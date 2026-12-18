@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.17.4 (2026-12-18)
+- **Pausar los tokens animados:** si el token es un vídeo (WebM, MP4…), su menú (clic derecho) tiene un botón para pausarlo y que quede como imagen fija, y para reanudarlo. Lo puede usar el máster con cualquier token y cada jugador con los suyos; se guarda en el token, así que toda la mesa lo ve igual y sigue quieto al recargar. La pausa se mantiene al cambiar de ánimo: si el nuevo ánimo también es un vídeo, sale quieto. Para macros: `game.modules.get('mr-direccion').api.pauseVideo()` alterna los tokens seleccionados (`pauseVideo(true)` o `pauseVideo(false)` fija el estado). Probado en v13 y v14.
+- **Pause animated tokens:** if the token is a video (WebM, MP4…), its menu (right click) has a button to pause it as a still image, and to resume it. The GM can use it on any token and each player on their own; it is stored on the token, so the whole table sees the same and it stays still after reloading. The pause is kept when the mood changes: if the new mood is also a video, it shows still. For macros: `game.modules.get('mr-direccion').api.pauseVideo()` toggles the selected tokens (`pauseVideo(true)` or `pauseVideo(false)` sets the state). Tested on v13 and v14.
+
 ## 0.17.3 (2026-12-18)
 - **Los tokens WebM salen a su tamaño:** Dirección mide también el primer fotograma de los vídeos (pies y parte visible), así que un ánimo animado se ve igual de grande que la imagen fija en vez de un 9 % mayor. Probado en v13 y v14.
 - **WebM tokens keep their size:** Dirección now measures the first frame of videos too (feet and visible part), so an animated mood looks as large as the still image instead of 9% bigger. Tested on v13 and v14.

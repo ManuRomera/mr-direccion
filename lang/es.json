@@ -275,6 +275,8 @@
  "MRDIR.Mood.herido": "Herido",
  "MRDIR.Mood.alegre": "Alegre",
  "MRDIR.Mood.Hud": "Ánimo de la figura",
+ "MRDIR.Video.Pause": "Pausar animación",
+ "MRDIR.Video.Resume": "Reanudar animación",
  "MRDIR.Mood.Edit": "Variantes de ánimo…",
  "MRDIR.Mood.NoMoods": "No hay ánimos definidos: créalos en el editor de Dirección, pestaña Global.",
  "MRDIR.Ed.Mood": "Ánimo al mostrar",
