@@ -72,7 +72,7 @@ Una **barra de dirección** que solo ve el GM, nacida en *MR · El Trono de la S
 
 <details><summary><b>Cómo se usan los ánimos</b> (3 pasos)</summary>
 
-1. **Imágenes de cada personaje** (máster): ventana **Variantes de ánimo**, que se abre desde la pestaña **Actores** (botón de arriba), desde el menú ⋮ de la ficha del actor, desde el menú del token (clic derecho › máscaras) o desde la barra (controles › Variantes de ánimo). Pulsa una casilla para elegir la imagen; un personaje no tiene que tener todos los ánimos. Una imagen por ánimo, encuadrada como la original (cuerpo entero, pies a la misma altura). Se guardan en el actor y valen para todos sus tokens.
+1. **Imágenes de cada personaje** (máster): ventana **Variantes de ánimo**, que se abre desde la pestaña **Actores** (botón de arriba), desde el menú ⋮ de la ficha del actor, desde el menú del token (clic derecho › máscaras) o desde la barra (controles › Variantes de ánimo). Pulsa una casilla para elegir la imagen; un personaje no tiene que tener todos los ánimos. Una imagen por ánimo, encuadrada como la original (cuerpo entero, pies a la misma altura); también vale un token animado en vídeo (WebM). Se guardan en el actor y valen para todos sus tokens.
 2. **Qué ánimos hay en la partida**: barra de Dirección › controles › **Editor** › pestaña **Global** › «Ánimos de las figuras» (añadir, renombrar, icono, quitar).
 3. **Ánimo de una escena** (opcional): **Editor** › pestaña **Escena** › «Ánimo al mostrar». Lo reciben, al mostrar la escena o al colocarlas, las figuras que tienen esa variante.
 
@@ -223,7 +223,7 @@ A GM-only **direction bar**, born in *MR · The Throne of Thirst* and turned int
 
 <details><summary><b>How to use moods</b> (3 steps)</summary>
 
-1. **Each character's images** (GM): the **Mood variants** window, opened from the **Actors** tab (button at the top), the actor sheet's ⋮ menu, the token menu (right click › masks) or the bar (controls › Mood variants). Click a cell to pick the image; a character doesn't need every mood. One image per mood, framed like the original (full body, feet at the same height). They are stored on the actor and apply to all its tokens.
+1. **Each character's images** (GM): the **Mood variants** window, opened from the **Actors** tab (button at the top), the actor sheet's ⋮ menu, the token menu (right click › masks) or the bar (controls › Mood variants). Click a cell to pick the image; a character doesn't need every mood. One image per mood, framed like the original (full body, feet at the same height); an animated video token (WebM) works too. They are stored on the actor and apply to all its tokens.
 2. **Which moods the world has**: Direction bar › controls › **Editor** › **Global** tab › “Figure moods” (add, rename, icon, remove).
 3. **A scene's mood** (optional): **Editor** › **Scene** tab › “Mood when shown”. Figures that have that variant take it when the scene is shown or when they are placed.
 
