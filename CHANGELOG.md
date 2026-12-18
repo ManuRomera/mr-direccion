@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.17.3 (2026-12-18)
+- **Los tokens WebM salen a su tamaño:** Dirección mide también el primer fotograma de los vídeos (pies y parte visible), así que un ánimo animado se ve igual de grande que la imagen fija en vez de un 9 % mayor. Probado en v13 y v14.
+- **WebM tokens keep their size:** Dirección now measures the first frame of videos too (feet and visible part), so an animated mood looks as large as the still image instead of 9% bigger. Tested on v13 and v14.
+
 ## 0.17.2 (2026-12-18)
 - **Ánimos con tokens animados (WebM):** el selector de variantes muestra también los vídeos, y la tabla de variantes los enseña moviéndose (sin sonido). Al cambiar de ánimo, el token del lienzo pasa a reproducir el vídeo. Probado en v13 y v14.
 - **Moods with animated tokens (WebM):** the variant picker now lists videos too, and the variants table shows them playing (muted). When the mood changes, the canvas token plays the video. Tested on v13 and v14.
