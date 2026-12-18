@@ -26,9 +26,11 @@ export class MoodVariants extends ApplicationV2{
   const types=[...new Set(actors.map(a=>a.type))];
   const typeName=t=>{const k=CONFIG.Actor.typeLabels?.[t];return k?game.i18n.localize(k):t;};
   const only=this.actorId&&game.actors.get(this.actorId);
-  const cell=(m,v)=>{const src=v[m.id];return `<td class="mrd-vt-cell ${src?'has':''}"><button type="button" class="mrd-vt-pick" data-pick="${E(m.id)}" title="${E(src?`${moodLabel(m)} · ${src}`:L('Var.Add',{mood:moodLabel(m)}))}">${src?`<img src="${E(src)}" alt="${E(moodLabel(m))}" loading="lazy">`:'<i class="fa-solid fa-plus" aria-hidden="true"></i>'}</button>${src?`<button type="button" class="mrd-vt-clear" data-clear="${E(m.id)}" title="${E(L('Var.Clear'))}" aria-label="${E(L('Var.Clear'))}"><i class="fa-solid fa-xmark"></i></button>`:''}</td>`;};
+  // Los tokens animados (WebM…) se ven como vídeo mudo en bucle: un <img> los dejaría en blanco.
+  const media=(src,alt,extra='')=>/\.(webm|mp4|m4v|ogv)(\?|$)/i.test(src)?`<video src="${E(src)}" aria-label="${E(alt)}" ${extra} autoplay loop muted playsinline disablepictureinpicture preload="metadata"></video>`:`<img src="${E(src)}" alt="${E(alt)}" ${extra} loading="lazy">`;
+  const cell=(m,v)=>{const src=v[m.id];return `<td class="mrd-vt-cell ${src?'has':''}"><button type="button" class="mrd-vt-pick" data-pick="${E(m.id)}" title="${E(src?`${moodLabel(m)} · ${src}`:L('Var.Add',{mood:moodLabel(m)}))}">${src?media(src,moodLabel(m)):'<i class="fa-solid fa-plus" aria-hidden="true"></i>'}</button>${src?`<button type="button" class="mrd-vt-clear" data-clear="${E(m.id)}" title="${E(L('Var.Clear'))}" aria-label="${E(L('Var.Clear'))}"><i class="fa-solid fa-xmark"></i></button>`:''}</td>`;};
   const rows=actors.map(a=>{const v=moodsOf(a),n=moods.filter(m=>v[m.id]).length;
-   return `<tr data-actor="${a.id}" data-name="${E(a.name.toLocaleLowerCase())}" data-type="${E(a.type)}" data-n="${n}"><th scope="row"><div class="mrd-vt-who"><img src="${E(a.prototypeToken?.texture?.src||a.img)}" alt="" loading="lazy" title="${E(L('Mood.normal'))}"><span><b>${E(a.name)}</b><small class="${n===moods.length?'full':n?'part':''}">${E(L('Var.Count',{n,total:moods.length}))}</small></span></div></th>${moods.map(m=>cell(m,v)).join('')}</tr>`;}).join('');
+   return `<tr data-actor="${a.id}" data-name="${E(a.name.toLocaleLowerCase())}" data-type="${E(a.type)}" data-n="${n}"><th scope="row"><div class="mrd-vt-who">${media(a.prototypeToken?.texture?.src||a.img,'',`title="${E(L('Mood.normal'))}"`)}<span><b>${E(a.name)}</b><small class="${n===moods.length?'full':n?'part':''}">${E(L('Var.Count',{n,total:moods.length}))}</small></span></div></th>${moods.map(m=>cell(m,v)).join('')}</tr>`;}).join('');
   return `<div class="mrd-vt"><header class="mrd-vt-tools">
    <input type="search" class="mrd-vt-q" placeholder="${E(L('Var.Search'))}" aria-label="${E(L('Var.Search'))}" value="${E(this.q)}">
    <div class="mrd-vt-seg" role="radiogroup" aria-label="${E(L('Var.Show'))}">${['with','missing','all'].map(k=>`<label><input type="radio" name="mrd-vt-show" value="${k}" ${this.show===k?'checked':''}> ${E(L('Var.Show_'+k))}</label>`).join('')}</div>
@@ -62,7 +64,7 @@ export class MoodVariants extends ApplicationV2{
    if(clear)return actor.update({[`flags.${ID}.moods.-=${clear.dataset.clear}`]:null});
    const pick=e.target.closest('[data-pick]');if(!pick)return;
    const id=pick.dataset.pick,cur=moodsOf(actor)[id]??actor.prototypeToken?.texture?.src??'';
-   new foundry.applications.apps.FilePicker.implementation({type:'image',current:cur,callback:src=>actor.update({[`flags.${ID}.moods.${id}`]:src})}).render(true);
+   new foundry.applications.apps.FilePicker.implementation({type:'imagevideo',current:cur,callback:src=>actor.update({[`flags.${ID}.moods.${id}`]:src})}).render(true);
   });
  }
 }

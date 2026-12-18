@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.17.2 (2026-12-18)
+- **Ánimos con tokens animados (WebM):** el selector de variantes muestra también los vídeos, y la tabla de variantes los enseña moviéndose (sin sonido). Al cambiar de ánimo, el token del lienzo pasa a reproducir el vídeo. Probado en v13 y v14.
+- **Moods with animated tokens (WebM):** the variant picker now lists videos too, and the variants table shows them playing (muted). When the mood changes, the canvas token plays the video. Tested on v13 and v14.
+
 ## 0.17.1 (2026-12-18)
 - **El menú de ánimos del token ya responde:** la lista se abría pero los clics la atravesaban y el token no cambiaba. Ahora el máster cambia el ánimo de cualquier figura y cada jugador, el de las suyas. Probado en v13 y v14.
 - Capturas y GIF nuevos en el README con *MR- El Reinado del Terror*: la ventana con los seis investigadores, el ánimo de la escena y Thierry Renault pasando por todos sus ánimos.

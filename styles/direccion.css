@@ -428,14 +428,14 @@
 .mrd-vt-body tbody th{position:sticky;left:0;z-index:1;background:#241e2b;text-align:left;font-weight:normal;padding:4px 8px;border-bottom:1px solid rgba(202,166,107,.12)}
 .mrd-vt-body tr[hidden]{display:none}
 .mrd-vt-who{display:flex;align-items:center;gap:8px;min-width:170px}
-.mrd-vt-who img{width:40px;height:60px;object-fit:cover;object-position:50% 100%;border:0;border-radius:6px;background:rgba(0,0,0,.3)}
+.mrd-vt-who :is(img,video){width:40px;height:60px;object-fit:cover;object-position:50% 100%;border:0;border-radius:6px;background:rgba(0,0,0,.3)}
 .mrd-vt-who span{display:flex;flex-direction:column;line-height:1.2}
 .mrd-vt-who small{font-size:11px;opacity:.7}
 .mrd-vt-who small.part{color:#e7b870;opacity:1}.mrd-vt-who small.full{color:#9fd39a;opacity:1}
 .mrd-vt-cell{position:relative;padding:4px;text-align:center;border-bottom:1px solid rgba(202,166,107,.12)}
 .mrd-variants button.mrd-vt-pick{display:grid;place-items:center;width:64px;height:92px;padding:0;overflow:hidden;border-radius:8px;background:rgba(10,9,14,.4);border:1px dashed rgba(202,166,107,.45)}
 .mrd-variants .mrd-vt-cell.has button.mrd-vt-pick{border-style:solid}
-.mrd-vt-pick img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;border:0}
+.mrd-vt-pick :is(img,video){width:100%;height:100%;object-fit:cover;object-position:50% 100%;border:0}
 .mrd-variants button.mrd-vt-clear{position:absolute;top:0;right:0;display:none;width:22px;height:22px;min-height:0;padding:0;line-height:20px;border-radius:50%;font-size:11px}
 .mrd-vt-cell:hover .mrd-vt-clear,.mrd-vt-cell:focus-within .mrd-vt-clear{display:block}
 .mrd-vt-empty{padding:16px;opacity:.75}
