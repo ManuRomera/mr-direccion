@@ -94,6 +94,11 @@ export function fitScreen(center=true,force=false){
  adjusting=true;try{canvas.pan(p);}finally{adjusting=false;}
 }
 export function registerFigureHooks(){
+ // Alejar la escena: sin margen (padding 0, lo normal en escenas de imagen) Foundry no deja alejar más allá de llenar la pantalla.
+ // En las escenas de Dirección el zoom baja hasta un 35 % de ese tamaño. Foundry recalcula las medidas al redimensionar la ventana.
+ const allowZoomOut=()=>{if(!canvas?.ready||!canvas.dimensions||!managed(canvas.scene))return;const d=canvas.dimensions,fit=Math.min(window.innerWidth/d.sceneWidth,window.innerHeight/d.sceneHeight);d.scale.min=Math.min(d.scale.min,fit*.35);};
+ // Foundry rehace las medidas al cargar y al redimensionar: se repone en cada movimiento de cámara (barato si ya está puesto).
+ Hooks.on('canvasReady',allowZoomOut);Hooks.on('canvasPan',allowZoomOut);window.addEventListener('resize',()=>setTimeout(allowZoomOut,300));
  // Giro y línea de desplazamiento: todas las fichas de las escenas configuradas.
  // Otros módulos (p. ej. MR Token Stage) pueden quitar el giro automático del movimiento: el giro se aplica también aquí, tras el movimiento.
  const facing=new Map();

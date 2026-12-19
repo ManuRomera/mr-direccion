@@ -1,5 +1,11 @@
 # Cambios · Changelog
 
+## 0.18.1 (2026-12-19)
+- **Alejar la escena:** en las escenas con Dirección, la rueda del ratón aleja ahora hasta un 35 % del tamaño que llena la pantalla. Antes, en las escenas sin margen (las de imagen), Foundry no dejaba alejar más allá de la pantalla completa. «Ajustar pantalla» sigue devolviéndola a pantalla completa.
+- Probado en v13 y v14 con *MR · El Trono de la Sed*.
+- **Zoom out of a scene:** on Dirección scenes the mouse wheel now zooms out to 35 % of the size that fills the screen. Before, on scenes without padding (image scenes), Foundry would not zoom out past full screen. “Fit screen” still brings it back to full screen.
+- Tested on v13 and v14 with *MR · El Trono de la Sed*.
+
 ## 0.18.0 (2026-12-18)
 - **Suelo pisable:** cada escena puede marcar con polígonos (`stage.walk`) dónde se puede estar de pie. Si sueltas o arrastras una figura sobre un muro, una columna o el vacío, sus pies bajan al borde del suelo más cercano en lugar de quedarse flotando. La pestaña Perspectiva lo dibuja en verde discontinuo.
 - **Escaleras y tarimas con su altura:** un plano elevado puede llevar una altura fija de figura (`h`) en vez de una escala; sirve para escaleras, gradas y estrados que quedan a la altura de los ojos, donde la escala del suelo hacía las figuras diminutas. Los planos admiten ahora escala negativa (por encima de la cámara), hasta 16 por escena y polígonos de 3 a 32 puntos.
