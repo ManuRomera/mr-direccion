@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.18.2 (2026-12-19)
+- **Menú «Ánimos» en la barra:** el máster cambia el ánimo de varias figuras con un clic. Elige **Seleccionados** o **Toda la escena** y pulsa un ánimo: cambian todas las que tienen esa variante (cada botón dice cuántas, y el ánimo que llevan todas sale marcado). En el mismo menú está **Pausar animación / Reanudar** para los tokens de vídeo elegidos (con «Toda la escena», también para los que se coloquen después) y **Pausar en todas las escenas**. La pausa de vídeo sale del menú Figuras y pasa aquí. Probado en v13 y v14.
+- **“Moods” menu in the bar:** the GM changes the mood of several figures with one click. Choose **Selected** or **Whole scene** and click a mood: every token with that variant changes (each button shows how many, and the mood they all wear is highlighted). The same menu has **Pause animation / Resume** for the chosen video tokens (with “Whole scene”, tokens placed later too) and **Pause in every scene**. Video pause moves here from the Figures menu. Tested on v13 and v14.
+
 ## 0.18.1 (2026-12-19)
 - **Alejar la escena:** en las escenas con Dirección, la rueda del ratón aleja ahora hasta un 35 % del tamaño que llena la pantalla. Antes, en las escenas sin margen (las de imagen), Foundry no dejaba alejar más allá de la pantalla completa. «Ajustar pantalla» sigue devolviéndola a pantalla completa.
 - Probado en v13 y v14 con *MR · El Trono de la Sed*.

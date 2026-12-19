@@ -10,6 +10,8 @@ const docOf=t=>t?.document??t;
 const actorOf=doc=>doc instanceof Actor?(doc.isToken?game.actors?.get(doc.token?.actorId)??doc:doc):game.actors?.get(doc?.actorId)??doc?.actor??null;
 export const variantsOf=doc=>actorOf(doc)?.getFlag?.(ID,'moods')??{};
 export const moodLabel=m=>m.label||(game.i18n.has(`MRDIR.Mood.${m.id}`)?L(`Mood.${m.id}`):m.id);
+/** Por la ruta, no por el dibujo: justo tras cambiar de ánimo la ficha aún se está redibujando. */
+export const isVideoDoc=doc=>/\.(webm|mp4|m4v|ogv)(\?|$)/i.test(doc?.texture?.src??'');
 const moodOf=doc=>doc.flags?.[ID]?.mood??MOOD_NORMAL;
 /** Cambio que pone el ánimo `id` en un token, o null si no hay nada que cambiar. */
 function moodPatch(doc,id){
@@ -44,6 +46,11 @@ export async function pauseAll(paused){
  for(const s of game.scenes){if(s.flags?.[ID]?.videosPaused!==undefined)await s.update({[`flags.${ID}.-=videosPaused`]:null});await unsetTokens(s);}
  await game.settings.set(ID,'videosPaused',paused);return paused;
 }
+/** Pausa (o reanuda) a la vez varias fichas sueltas de una escena. */
+export async function pauseMany(scene,tokens,paused){
+ if(!game.user.isGM||!scene||!tokens.length)return 0;
+ await scene.updateEmbeddedDocuments('Token',tokens.map(t=>({_id:t.id,[`flags.${ID}.paused`]:paused})));return tokens.length;
+}
 export const applyPauseAll=()=>canvas?.tokens?.placeables.forEach(t=>applyPause(t));
 function applyPause(token,drawn=false){
  const v=token?.isVideo&&!token.isPreview?token.sourceElement:null;if(!v)return;
@@ -53,12 +60,22 @@ function applyPause(token,drawn=false){
  // Al dibujarlo Foundry acaba de pedir play(): pausar ya rompería esa promesa (AbortError), así que se pausa al arrancar.
  if(!drawn||v.paused)v.pause();else v.addEventListener('playing',()=>{if(pausedOf(token.document))v.pause();},{once:true});
 }
-/** Ánimo de la escena (editor): lo reciben al mostrarla, o al colocarlas, las figuras que tienen esa variante. */
-export async function applySceneMood(scene){
- const id=sceneConfig(scene)?.mood;if(!id||!game.user.isGM)return 0;
- const ch=scene.tokens.contents.map(t=>{const p=moodPatch(t,id);return p&&{_id:t.id,...p};}).filter(Boolean);
+/** Ánimo `id` para varias fichas de una escena (las que tienen esa variante; «normal» vale para todas). Devuelve cuántas cambian. */
+export async function setMoodMany(scene,tokens,id){
+ if(!game.user.isGM||!scene)return 0;
+ const ch=tokens.map(t=>{const p=moodPatch(t,id);return p&&{_id:t.id,...p};}).filter(Boolean);
  // mrdOldSrc: el reajuste por perspectiva busca los pies con las medidas de la imagen anterior.
  if(ch.length)await scene.updateEmbeddedDocuments('Token',ch,{mrdOldSrc:Object.fromEntries(ch.map(c=>[c._id,scene.tokens.get(c._id).texture.src]))});return ch.length;
+}
+/** Ánimo de la escena (editor): lo reciben al mostrarla, o al colocarlas, las figuras que tienen esa variante. */
+export async function applySceneMood(scene){
+ const id=sceneConfig(scene)?.mood;return id?setMoodMany(scene,scene.tokens.contents,id):0;
+}
+/** Para el menú de la barra: cuántas de estas fichas tienen cada ánimo disponible y cuál llevan todas (o null). */
+export function moodSummary(tokens){
+ const has=id=>id===MOOD_NORMAL?tokens.length:tokens.filter(t=>variantsOf(t)[id]).length;
+ const cur=new Set(tokens.map(moodOf));
+ return {has,current:cur.size===1?[...cur][0]:null,videos:tokens.filter(isVideoDoc).length,paused:tokens.filter(t=>isVideoDoc(t)&&pausedOf(t)).length};
 }
 /** Variantes de un personaje: abre la ventana central de variantes centrada en su actor (el del mundo, también para tokens sin vincular). */
 function editVariants(doc){const a=actorOf(doc);if(a)openVariants({actorId:a.id});}

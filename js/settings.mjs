@@ -15,6 +15,7 @@ export function registerSettings(EditorMenu){
  S('showHiddenScenes',{scope:'client',config:false,type:Boolean,default:false});
  S('hidden',{scope:'world',config:false,type:Object,default:{scenes:[],folders:[]}});
  S('sizeTarget',{scope:'client',config:false,type:String,default:'all'});
+ S('moodTarget',{scope:'client',config:false,type:String,default:'selected'});
  S('sizeMax',{scope:'client',config:false,type:Number,default:900});
  S('compact',{scope:'client',config:false,type:Boolean,default:false});
  S('pos',{scope:'client',config:false,type:Object,default:null});

@@ -31,7 +31,7 @@
 #mr-direccion-bar .mrd-btn.mrd-chip[aria-pressed=true]{background:rgba(154,63,88,.5);box-shadow:0 0 10px rgba(154,63,88,.55)}
 #mr-direccion-bar details{position:relative}
 #mr-direccion-bar .mrd-menu{position:absolute;right:0;top:32px;width:290px;padding:14px;z-index:2;background:rgba(27,23,34,.97);border:1px solid rgba(202,166,107,.55);border-radius:12px;box-shadow:0 14px 30px #000c}
-#mr-direccion-bar .mrd-figures-menu{width:340px;max-height:calc(100vh - 170px);overflow:auto}
+#mr-direccion-bar .mrd-figures-menu,#mr-direccion-bar .mrd-moods-menu{width:340px;max-height:calc(100vh - 170px);overflow:auto}
 #mr-direccion-bar .mrd-menu p{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
 #mr-direccion-bar .mrd-menu label{display:flex;align-items:center;gap:9px;line-height:1.4;margin:9px 0}
 #mr-direccion-bar .mrd-menu strong{color:var(--mrd-gold);letter-spacing:.06em}
