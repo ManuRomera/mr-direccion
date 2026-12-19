@@ -93,6 +93,28 @@ export function fitScreen(center=true,force=false){
  if(['x','y','scale'].every(k=>Math.abs(old[k]-p[k])<1e-5))return;
  adjusting=true;try{canvas.pan(p);}finally{adjusting=false;}
 }
+/** Posición y tamaño de la ficha `token` (cuadro `cur`, hecho para la imagen `old`) con la imagen `now`, o null si no cambian. */
+function reframe(token,cur,old,now){
+ const scene=token.parent,stage=options().depthScale?stageOf(scene):null,swapped=old!==now,src=token._source;
+ if(!stage&&!(swapped&&managed(scene)))return null;
+ const o=figOpts(now,token),was=figOpts(old,token),unit=unitOf(scene),f=full(scene,cur,was),S=f.height*unit;
+ if(swapped)f.y+=S*(o.foot-was.foot); // misma posición de los pies con la imagen nueva
+ // Pies sobre un muro o en el vacío: al suelo pisable más cercano (stage.walk).
+ if(stage){const [sx,sy]=snapFeet(stage,(f.x+S/2)/scene.width,(f.y+S*(1-o.foot))/scene.height,scene.width/scene.height);f.x=sx*scene.width-S/2;f.y=sy*scene.height-S*(1-o.foot);}
+ let fig=f;
+ if(!stage){ // sin perspectiva: la misma altura visible que tenía la figura
+  const S2=S*was.visible/o.visible,feet=f.y+S*(1-o.foot);
+  fig={x:f.x+S/2-S2/2,y:feet-S2*(1-o.foot),width:S2/unit,height:S2/unit};
+ }
+ const patch=boxed(scene,stage?depthPatch(scene,f,options().tokenPixels,stage,{},o):fig,o,token);
+ if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs((patch.sort??0)-(src.sort??0))<2&&Math.abs(patch.y-src.y)<1&&Math.abs(patch.x-src.x)<1)return null;
+ return patch;
+}
+/** Reajuste que acompaña al cambio de imagen de `token` a `now` (ánimos), para mandarlo en la misma actualización. */
+export async function swapPatch(token,now){
+ const old=srcOf(token);await ensureMetrics([now,old]).catch(()=>{});
+ return reframe(token,token._source,old,now);
+}
 export function registerFigureHooks(){
  // Alejar la escena: sin margen (padding 0, lo normal en escenas de imagen) Foundry no deja alejar más allá de llenar la pantalla.
  // En las escenas de Dirección el zoom baja hasta un 35 % de ese tamaño. Foundry recalcula las medidas al redimensionar la ventana.
@@ -130,28 +152,13 @@ export function registerFigureHooks(){
  Hooks.on('updateToken',(token,ch,opts,userId)=>{
   // También al cambiar de imagen (ánimos): la nueva tiene los pies y la altura visible en otro sitio del dibujo.
   if(opts?.mrdDepth||userId!==game.user.id||!token.isOwner||(ch.x===undefined&&ch.y===undefined&&ch.texture?.src===undefined))return;
-  const scene=token.parent,stage=options().depthScale?stageOf(scene):null;
   // Los pies se buscan con las medidas de la imagen para la que se hizo el cuadro (la anterior, si acaba de cambiar).
-  const old=opts?.mrdOldSrc?.[token.id]??srcOf(token),swapped=old!==srcOf(token);
-  if(!stage&&!(swapped&&managed(scene)))return;
+  const old=opts?.mrdOldSrc?.[token.id]??srcOf(token),now=srcOf(token);
   // token.x/y puede ir por detrás (posición animada): la destino está en el cambio y en _source.
   const src=token._source,cur={...src,x:ch.x??src.x,y:ch.y??src.y};
-  const go=()=>{
-   const o=figOpts(srcOf(token),token),was=figOpts(old,token),unit=unitOf(scene),f=full(scene,cur,was),S=f.height*unit;
-   if(swapped)f.y+=S*(o.foot-was.foot); // misma posición de los pies con la imagen nueva
-   // Pies sobre un muro o en el vacío: al suelo pisable más cercano (stage.walk).
-   if(stage){const [sx,sy]=snapFeet(stage,(f.x+S/2)/scene.width,(f.y+S*(1-o.foot))/scene.height,scene.width/scene.height);f.x=sx*scene.width-S/2;f.y=sy*scene.height-S*(1-o.foot);}
-   let fig=f;
-   if(!stage){ // sin perspectiva: la misma altura visible que tenía la figura
-    const S2=S*was.visible/o.visible,feet=f.y+S*(1-o.foot);
-    fig={x:f.x+S/2-S2/2,y:feet-S2*(1-o.foot),width:S2/unit,height:S2/unit};
-   }
-   const patch=boxed(scene,stage?depthPatch(scene,f,options().tokenPixels,stage,{},o):fig,o,token);
-   if(Math.abs(patch.texture.scaleY-Math.abs(src.texture?.scaleY??1))<.01&&Math.abs(patch.width-src.width)<.01&&Math.abs((patch.sort??0)-(src.sort??0))<2&&Math.abs(patch.y-src.y)<1&&Math.abs(patch.x-src.x)<1)return;
-   token.update(patch,{mrdDepth:true,animate:false}).catch(e=>console.warn(`${ID} | reajuste por profundidad`,e));
-  };
+  const go=()=>{const patch=reframe(token,cur,old,now);if(patch)token.update(patch,{mrdDepth:true,animate:false}).catch(e=>console.warn(`${ID} | reajuste por profundidad`,e));};
   // Con las medidas estándar (imagen aún sin medir) el primer movimiento tras cargar la escena salía de otro tamaño: se espera a medirla.
-  if(metricsOf(srcOf(token))&&metricsOf(old))go();else ensureMetrics([srcOf(token),old]).then(go,go);
+  if(metricsOf(now)&&metricsOf(old))go();else ensureMetrics([now,old]).then(go,go);
  });
  // Las medidas reales de las imágenes se leen antes de hacer falta: al cargar la escena (fichas y reparto) y al crear una ficha.
  const warm=()=>{const s=canvas?.scene;if(!s||!managed(s))return;ensureMetrics(s.tokens.map(srcOf));castOf(s).then(a=>ensureMetrics(a.map(srcOf))).catch(()=>{});};

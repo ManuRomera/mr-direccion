@@ -3,6 +3,7 @@ import {MOOD_NORMAL} from './core/schema.mjs';
 import {E} from './core/ids.mjs';
 import {L} from './ui.mjs';
 import {openVariants} from './variants.mjs';
+import {swapPatch} from './figures.mjs';
 /** Ánimos de las figuras. El máster asigna a cada actor una imagen por ánimo (bandera `mr-direccion.moods` del actor: {id: ruta});
  * quien controla el token cambia de ánimo desde el HUD (clic derecho). La imagen original se guarda en el token (`moodBase`) para volver a «Normal». */
 const docOf=t=>t?.document??t;
@@ -21,9 +22,18 @@ function moodPatch(doc,id){
  const src=variantsOf(doc)[id];if(!src)return null;
  return {'texture.src':src,[`flags.${ID}.mood`]:id,[`flags.${ID}.moodBase`]:base};
 }
+/** Fundido entre la imagen vieja y la nueva (filtro de transición de Foundry; sin duración, el cambio de imagen es un corte).
+ *  Objeto nuevo en cada llamada: Foundry escribe en las opciones de la actualización (movimiento) y no admite reutilizarlas. */
+const moodFade=()=>({animation:{duration:700,transition:'fade'},mrdDepth:true});
+// ponytail: duración fija; hacerla ajuste si alguien la quiere más lenta o rápida.
+/** El cambio de ánimo y su reajuste de pies y tamaño en una sola actualización, para que el fundido no se corte a medias. */
+async function moodUpdate(doc,id){
+ const p=moodPatch(doc,id);if(!p)return null;
+ return foundry.utils.mergeObject(foundry.utils.expandObject(p),await swapPatch(doc,p['texture.src'])??{});
+}
 export async function setMood(token,id){
  const doc=docOf(token);if(!doc?.isOwner)return false;
- const p=moodPatch(doc,id);if(p)await doc.update(p,{mrdOldSrc:{[doc.id]:doc.texture.src}});return !!p;
+ const p=await moodUpdate(doc,id);if(p)await doc.update(p,moodFade());return !!p;
 }
 /** Pausa de los tokens de vídeo, en tres niveles (el más concreto manda): bandera `paused` del token, bandera `videosPaused`
  * de la escena y ajuste de mundo `videosPaused`. Cada cliente congela el fotograma al dibujar el token o al cambiar cualquiera
@@ -63,9 +73,8 @@ function applyPause(token,drawn=false){
 /** Ánimo `id` para varias fichas de una escena (las que tienen esa variante; «normal» vale para todas). Devuelve cuántas cambian. */
 export async function setMoodMany(scene,tokens,id){
  if(!game.user.isGM||!scene)return 0;
- const ch=tokens.map(t=>{const p=moodPatch(t,id);return p&&{_id:t.id,...p};}).filter(Boolean);
- // mrdOldSrc: el reajuste por perspectiva busca los pies con las medidas de la imagen anterior.
- if(ch.length)await scene.updateEmbeddedDocuments('Token',ch,{mrdOldSrc:Object.fromEntries(ch.map(c=>[c._id,scene.tokens.get(c._id).texture.src]))});return ch.length;
+ const ch=(await Promise.all(tokens.map(async t=>{const p=await moodUpdate(t,id);return p&&{_id:t.id,...p};}))).filter(Boolean);
+ if(ch.length)await scene.updateEmbeddedDocuments('Token',ch,moodFade());return ch.length;
 }
 /** Ánimo de la escena (editor): lo reciben al mostrarla, o al colocarlas, las figuras que tienen esa variante. */
 export async function applySceneMood(scene){
