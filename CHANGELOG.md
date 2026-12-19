@@ -1,5 +1,9 @@
 # Cambios · Changelog
 
+## 0.18.4 (2026-12-19)
+- **Sin parpadeo al acabar el fundido:** con figuras de vídeo, al terminar el fundido entre ánimos la ficha desaparecía un instante y volvía en otra postura. Foundry la vuelve a dibujar con una copia nueva del vídeo, que tarda en cargar y arrancaba en un punto al azar. Ahora una imagen fija de la postura nueva ocupa su sitio mientras tanto, y el vídeo sigue desde el fotograma con el que acabó el fundido. Probado en v13 y v14.
+- **No more flicker at the end of the fade:** with video figures, when the mood crossfade ended the token vanished for a moment and came back in another pose. Foundry redraws it with a fresh copy of the video, which takes time to load and started at a random point. Now a still image of the new pose holds its place meanwhile, and the video carries on from the frame the fade ended on. Tested on v13 and v14.
+
 ## 0.18.3 (2026-12-19)
 - **Fundido al cambiar de ánimo:** la imagen vieja se funde con la nueva en algo menos de un segundo, en lugar de cambiar de golpe. Si la nueva pose tiene los pies en otro sitio, la figura se recoloca durante el fundido. Vale igual desde el menú Ánimos, desde el menú del token y desde la API, y toda la mesa lo ve. Probado en v13 y v14.
 - **Crossfade on mood change:** the old image fades into the new one in a little under a second instead of switching abruptly. If the new pose has its feet elsewhere, the figure is repositioned during the fade. It works the same from the Moods menu, the token menu and the API, and the whole table sees it. Tested on v13 and v14.

@@ -88,8 +88,50 @@ export function moodSummary(tokens){
 }
 /** Variantes de un personaje: abre la ventana central de variantes centrada en su actor (el del mundo, también para tokens sin vincular). */
 function editVariants(doc){const a=actorOf(doc);if(a)openVariants({actorId:a.id});}
+/* Cambio de imagen sin hueco. Al acabar el fundido Foundry redibuja la ficha: la deja invisible, clona el vídeo, espera a que cargue
+ * y lo arranca en un punto al azar; esos fotogramas sin ficha (y el salto de pose) se veían como un parpadeo. Mientras tanto, una copia
+ * fija de la imagen nueva (la misma con la que acabó el fundido) ocupa su sitio y se desvanece en cuanto el vídeo nuevo pinta. */
+const ghostOf=(mesh,tex)=>{
+ const P=foundry.canvas?.primary?.PrimarySpriteMesh;if(!P||!canvas?.primary)return null;
+ const g=new P({texture:tex,name:'mrd-ghost'});
+ g.anchor.copyFrom(mesh.anchor);g.position.copyFrom(mesh.position);g.rotation=mesh.rotation;g.alpha=mesh.alpha;
+ g.width=mesh.width;g.height=mesh.height;g.scale.x*=Math.sign(mesh.scale.x)||1;g.scale.y*=Math.sign(mesh.scale.y)||1;
+ g.elevation=mesh.elevation;g.sortLayer=mesh.sortLayer;g.sort=mesh.sort;
+ return canvas.primary.addChild(g);
+};
+function retireGhost(g,token){
+ const v=game.video.getVideoSource(token.texture),t0=performance.now();let shown=0;
+ const tick=()=>{
+  const now=performance.now(),gone=token.destroyed||!token.mesh?.visible&&now-t0>3000;
+  if(!shown&&(gone||now-t0>3000||!v||(v.readyState>=2&&!v.seeking)))shown=now+50; // un fotograma más para que PIXI suba el del vídeo
+  if(shown&&now>shown)g.alpha=Math.max(0,g.alpha-(canvas.app.ticker.deltaMS/150));
+  if(gone||(shown&&g.alpha<=0)){canvas.app.ticker.remove(tick);g.destroy({texture:false});}
+ };
+ canvas.app.ticker.add(tick);
+}
+function patchTokenDraw(){
+ // En clear() (v13) o _clear() (v14), que draw() llama antes de _draw(): la ficha aún tiene su sitio y su tamaño. La copia se retira en drawToken.
+ const C=CONFIG.Token.objectClass,name='_clear' in C.prototype?'_clear':'clear',orig=C.prototype[name];if(orig.mrdGhost)return;
+ const clear=function(...args){
+  const src=this.document?.texture?.src,m=this.mesh;
+  if(this.mrdSwap===src&&!this.mrdGhost&&m&&!m.destroyed&&m.visible){
+   const tex=foundry.canvas.getTexture?.(src),g=tex?ghostOf(m,tex):null;
+   if(g){
+    this.mrdGhost=g;setTimeout(()=>{if(!g.destroyed&&this.mrdGhost===g)ghostDone(this);},5000); // por si el dibujo falla
+    // Sin azar: el vídeo sigue desde el fotograma con que acabó el fundido.
+    const d=this.document;d.getFlag=(scope,key)=>scope==='core'&&key==='randomizeVideo'?false:Object.getPrototypeOf(d).getFlag.call(d,scope,key);
+   }
+  }
+  this.mrdSwap=null;return orig.apply(this,args);
+ };
+ clear.mrdGhost=true;C.prototype[name]=clear;
+}
+function ghostDone(token){const g=token.mrdGhost;if(!g)return;token.mrdGhost=null;delete token.document.getFlag;retireGhost(g,token);}
 export function registerMoods(){
- Hooks.on('drawToken',t=>applyPause(t,true));
+ Hooks.once('setup',patchTokenDraw);
+ // Solo los cambios de ánimo con fundido (las opciones de la actualización llegan a todos los clientes).
+ Hooks.on('updateToken',(doc,ch,opts)=>{if(opts?.animation?.transition&&ch.texture?.src&&doc.object)doc.object.mrdSwap=ch.texture.src;});
+ Hooks.on('drawToken',t=>{applyPause(t,true);ghostDone(t);});
  Hooks.on('updateToken',(doc,ch)=>{if(foundry.utils.hasProperty(ch,`flags.${ID}.paused`)||foundry.utils.hasProperty(ch,`flags.${ID}.-=paused`))applyPause(doc.object);});
  Hooks.on('updateScene',(s,ch)=>{if(s===canvas?.scene&&ch.flags?.[ID]&&Object.keys(ch.flags[ID]).some(k=>/videosPaused/.test(k)))applyPauseAll();});
  // Botón «Variantes…» en la cabecera de la ficha del actor (solo el máster): no hace falta colocar el token.
