@@ -82,7 +82,7 @@ Los jugadores cambian el suyo con clic derecho sobre su token › máscaras.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/motifs.webp" alt="Menú de motivos"><br><sub><b>Motivos</b> editables por partida; pulsa el activo para volver a la música de la escena.</sub></td>
+<td width="50%"><img src="docs/img/motifs.webp" alt="Menú de motivos de El Trono de la Sed repartido en tres divisiones (Combate, Atmósfera y Momentos clave), con Horror sonando y Latido a medio arrastrar"><br><sub><b>Motivos</b> editables por partida y repartidos en <b>divisiones</b> propias, que se crean y ordenan arrastrando desde el propio menú; pulsa el activo para volver a la música de la escena.</sub></td>
 <td width="50%"><img src="docs/img/preview.webp" alt="Vista previa de escena al dejar el cursor"><br><sub><b>Vista previa</b> al cabo de 1 s sobre una escena.</sub></td>
 </tr>
 <tr>
@@ -234,7 +234,7 @@ Players switch theirs with right click on their token › masks.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/motifs-en.webp" alt="Motifs menu"><br><sub><b>Motifs</b>, editable per world; press the active one to return to the scene music.</sub></td>
+<td width="50%"><img src="docs/img/motifs-en.webp" alt="EIDOLON motifs menu split into two sections (Danger and Quiet moments), with Horror playing"><br><sub><b>Motifs</b>, editable per world and split into your own <b>sections</b>, created and reordered by dragging right in the menu; press the active one to return to the scene music.</sub></td>
 <td width="50%"><img src="docs/img/markers-en.webp" alt="Markers panel with clocks and milestones, and the figures menu"><br><sub><b>Markers</b> (three clocks and the evidence milestones) and the <b>Figures</b> menu with the size bar.</sub></td>
 </tr>
 <tr>
