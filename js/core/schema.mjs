@@ -59,7 +59,8 @@ export function normalizeSettings(raw){
  const s=isObj(raw)?raw:{},m=isObj(s.markers)?s.markers:{};
  const seen=new Set(),uniq=(a,k)=>a.filter(x=>x&&x.id&&!seen.has(k+x.id)&&seen.add(k+x.id));
  return {fade:s.fade==null?null:num(s.fade,3.5,.3,10),
-  motifs:uniq((Array.isArray(s.motifs)?s.motifs:[]).map(x=>isObj(x)&&x.id?{id:String(x.id),label:str(x.label,String(x.id)),icon:str(x.icon,'music'),music:normalizeRef(x.music)}:null),'m'),
+  motifs:uniq((Array.isArray(s.motifs)?s.motifs:[]).map(x=>isObj(x)&&x.id?{id:String(x.id),label:str(x.label,String(x.id)),icon:str(x.icon,'music'),music:normalizeRef(x.music),group:str(x.group)}:null),'m'),
+  motifGroups:uniq((Array.isArray(s.motifGroups)?s.motifGroups:[]).map(x=>isObj(x)&&x.id?{id:String(x.id),label:str(x.label,String(x.id))}:null),'g'),
   moods:Array.isArray(s.moods)?uniq(s.moods.map(x=>isObj(x)&&x.id&&String(x.id)!==MOOD_NORMAL?{id:String(x.id),label:str(x.label),icon:str(x.icon,'face-meh')}:null),'a'):null,
   effects:uniq((Array.isArray(s.effects)?s.effects:[]).map(x=>isObj(x)&&x.id&&normalizeRef(x.sound)?{id:String(x.id),label:str(x.label),icon:str(x.icon,'wave-square'),sound:normalizeRef(x.sound)}:null),'e'),
   markers:{milestones:uniq((Array.isArray(m.milestones)?m.milestones:[]).map(x=>isObj(x)&&x.id?{id:String(x.id),label:str(x.label,String(x.id)),public:x.public!==false}:null),'h'),

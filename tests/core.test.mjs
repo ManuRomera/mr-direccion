@@ -413,3 +413,18 @@ test('suelo pisable: los pies sobre un muro bajan al suelo; un plano por encima 
  assert.ok(Math.abs(personHeight({eye:.5,planes:[{quad:[[.4,.3],[.6,.3],[.6,.52],[.4,.52]],h:.2}]},.5,.51)-.2)<1e-9);
  assert.equal(c.stage.walk[0].length,5);assert.equal(c.stage.planes[0].k,-1.5);assert.equal(c.stage.planes[0].widthM,null);
 });
+import {groupMotifs,moveMotif,moveGroup,deleteGroup} from '../js/core/motif-groups.mjs';
+test('divisiones de motivos: agrupar, mover dentro y entre divisiones, borrar',()=>{
+ const ms=[{id:'a'},{id:'b',group:'pj'},{id:'c',group:'pj'},{id:'d',group:'x'}],gs=[{id:'pj',label:'Pejotas'}];
+ const g=groupMotifs(ms,gs);
+ assert.deepEqual(g.map(x=>[x.id,x.motifs.map(m=>m.id)]),[['',['a','d']],['pj',['b','c']]]); // 'x' no existe: sin división
+ assert.deepEqual(moveMotif(ms,'c','pj','b').map(m=>m.id),['a','c','b','d']);          // reordenar dentro
+ const m2=moveMotif(ms,'a','pj');assert.deepEqual(m2.map(m=>m.id+':'+m.group),['b:pj','c:pj','a:pj','d:x']); // al final de la división
+ assert.deepEqual(moveMotif(ms,'b','').map(m=>m.id+':'+(m.group??'')),['a:','b:','c:pj','d:x']);
+ assert.equal(moveMotif(ms,'b','pj','b'),ms);
+ assert.deepEqual(moveGroup([{id:1},{id:2},{id:3}],3,1).map(x=>x.id),[3,1,2]);
+ assert.deepEqual(moveGroup([{id:1},{id:2},{id:3}],1).map(x=>x.id),[2,3,1]);
+ const d=deleteGroup({motifs:ms,motifGroups:gs},'pj');assert.equal(d.motifGroups.length,0);assert.deepEqual(d.motifs.map(m=>m.group??''),['','','','x']);
+ const n=normalizeSettings({motifs:[{id:'a',group:'pj'}],motifGroups:[{id:'pj',label:'PJ'},{id:'pj'},{label:'sin id'}]});
+ assert.equal(n.motifs[0].group,'pj');assert.deepEqual(n.motifGroups,[{id:'pj',label:'PJ'}]);
+});

@@ -317,5 +317,18 @@
  "MRDIR.Var.Add": "Pick image for “{mood}”",
  "MRDIR.Var.Clear": "Remove this variant",
  "MRDIR.Var.Empty": "No character matches the filter.",
- "MRDIR.Var.Count": "{n} of {total}"
+ "MRDIR.Var.Count": "{n} of {total}",
+ "MRDIR.MotifGroup.Add": "Create section",
+ "MRDIR.MotifGroup.Rename": "Rename section",
+ "MRDIR.MotifGroup.Delete": "Remove section (its motifs move to the top, with no section)",
+ "MRDIR.MotifGroup.Empty": "Drag motifs here",
+ "MRDIR.MotifGroup.Loose": "Drop here to leave it with no section",
+ "MRDIR.MotifGroup.Help": "Drag motifs to reorder them or move them to another section.",
+ "MRDIR.MotifGroup.DragHint": "Drag the header to move the section; click to fold it",
+ "MRDIR.MotifGroup.Placeholder": "e.g. PCs, Moods, Places…",
+ "MRDIR.MotifGroup.Save": "Save",
+ "MRDIR.Ed.MotifGroup": "Section",
+ "MRDIR.Ed.NoGroup": "No section",
+ "MRDIR.Ed.MotifGroupsHint": "Group motifs into sections (per PC, per mood, anything you like). Drag the ⠿ handle to reorder motifs or move them to another section; the bar shows them the same way.",
+ "MRDIR.Ed.NewMotifGroup": "New section"
 }

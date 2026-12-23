@@ -8,13 +8,16 @@ export function registerPack(raw){
  registry.set(v.pack.id,v.pack);reindex();Hooks.callAll('mrDireccion.packRegistered',v.pack);return v.pack;
 }
 const byId=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));for(const x of b)m.set(x.id,x);return [...m.values()];};
-export function mergeSettings(a,b){
- return {fade:b.fade??a.fade,moods:b.moods??a.moods,motifs:byId(a.motifs,b.motifs),effects:byId(a.effects,b.effects),
+// El mundo manda en el orden de los motivos y divisiones (se reordenan arrastrando); los que solo traen los paquetes van detrás.
+const inOrder=(a,b)=>{const m=new Map(b.map(x=>[x.id,x]));return [...b,...a.filter(x=>!m.has(x.id))];};
+export function mergeSettings(a,b,world=false){
+ const list=world?inOrder:byId;
+ return {fade:b.fade??a.fade,moods:b.moods??a.moods,motifs:list(a.motifs,b.motifs),motifGroups:list(a.motifGroups??[],b.motifGroups??[]),effects:byId(a.effects,b.effects),
   markers:{milestones:byId(a.markers.milestones,b.markers.milestones),clocks:byId(a.markers.clocks,b.markers.clocks)}};
 }
 export function globalSettings(){
  let s=normalizeSettings({});for(const p of registry.values())s=mergeSettings(s,p.settings);
- s=mergeSettings(s,normalizeSettings(game.settings.get(ID,'global')));
+ s=mergeSettings(s,normalizeSettings(game.settings.get(ID,'global')),true);
  // Sin lista guardada valen los ánimos de serie; una lista guardada (aunque esté vacía) manda.
  return {...s,moods:s.moods??DEFAULT_MOODS.map(m=>({...m}))};
 }

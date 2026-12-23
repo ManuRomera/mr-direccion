@@ -28,7 +28,8 @@ Nada usa `game.system.id`: lo específico de un sistema iría en un adaptador ap
   "schema": 1, "id": "mi-aventura", "title": "…", "version": "1.0.0",
   "settings": {
     "fade": 3.5,                                         // s; null = el del cliente / 3,5
-    "motifs":  [{"id":"tension","label":"Tensión","icon":"eye","music":REF}],
+    "motifs":  [{"id":"tension","label":"Tensión","icon":"eye","music":REF,"group":"pj"}],   // group: id de una división o ""
+    "motifGroups": [{"id":"pj","label":"Pejotas"}],   // divisiones, en orden; dentro de cada una manda el orden de "motifs"
     "effects": [{"id":"campana","label":"Campana","icon":"bell","sound":REF}],   // chips globales
     "markers": {"milestones":[{"id":"x","label":"…","public":true}], "clocks":[{"id":"r","label":"…","segments":6,"public":false,"announce":false,"phrases":["…"]}]}
   },

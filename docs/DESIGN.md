@@ -28,7 +28,8 @@ Nothing uses `game.system.id`: anything system-specific would go into a separate
   "schema": 1, "id": "my-adventure", "title": "…", "version": "1.0.0",
   "settings": {
     "fade": 3.5,                                         // s; null = client value / 3.5
-    "motifs":  [{"id":"tension","label":"Tension","icon":"eye","music":REF}],
+    "motifs":  [{"id":"tension","label":"Tension","icon":"eye","music":REF,"group":"pc"}],   // group: a section id or ""
+    "motifGroups": [{"id":"pc","label":"PCs"}],   // sections, in order; inside each one the "motifs" order applies
     "effects": [{"id":"bell","label":"Bell","icon":"bell","sound":REF}],   // global chips
     "markers": {"milestones":[{"id":"x","label":"…","public":true}], "clocks":[{"id":"r","label":"…","segments":6,"public":false,"announce":false,"phrases":["…"]}]}
   },

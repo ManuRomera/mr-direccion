@@ -4,6 +4,7 @@ import {find,labelOf,soundInfo,isPlaying,imageSrc} from './refs.mjs';
 import {imageRect,IMAGE_POS} from './core/images.mjs';
 import {pickSound} from './picker.mjs';
 import {DEFAULT_MOTIFS} from './core/schema.mjs';
+import {groupMotifs,moveMotif,moveGroup,deleteGroup} from './core/motif-groups.mjs';
 import {E} from './core/ids.mjs';
 import {previewPlace} from './core/geometry.mjs';
 import {AMBIENTS} from './core/crossfade.mjs';
@@ -27,7 +28,7 @@ const pressed=(s,v)=>`aria-pressed="${!!v}"`;
 function btn(action,arg,text,icon,extra='',cls=''){return `<button type="button" class="mrd-btn ${cls}" data-mrd-action="${action}" data-mrd-arg="${E(arg)}" title="${E(text)}" ${extra}><i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${E(text)}</span></button>`;}
 export async function dispatch(action,arg=''){
  if(!game.user.isGM)return false;
- const free=['variants','read','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient','videos','mood-target','mood','mood-video'];
+ const free=['variants','read','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient','videos','mood-target','mood','mood-video','motif-group-add','motif-group-rename','motif-group-del'];
  if(!free.includes(action)&&!activeGM()){warn('ActiveGM');return false;}
  arg=arg.replace(/(^|~)@(?=~|$)/g,'$1'+(subject()?.id??''));
  const scene=sceneById(arg.split('~')[0]);
@@ -52,6 +53,10 @@ export async function dispatch(action,arg=''){
   case 'assign':return assign(arg);
   case 'size-target':await game.settings.set(ID,'sizeTarget',arg==='selected'?'selected':'all');refresh();return true;
   case 'default-motifs':{const have=new Set(globalSettings().motifs.map(m=>m.id));await saveGlobal({motifs:[...globalSettings().motifs,...DEFAULT_MOTIFS.filter(m=>!have.has(m[0])).map(([id,es,en,icon])=>({id,label:game.i18n.lang==='es'?es:en,icon,music:null}))]});refresh();return true;}
+  case 'motif-group-add':case 'motif-group-rename':{const g=globalSettings(),cur=g.motifGroups.find(x=>x.id===arg);
+   const label=await askName(L(cur?'MotifGroup.Rename':'MotifGroup.Add'),cur?.label??'');if(!label)return false;
+   await saveGlobal({motifGroups:cur?g.motifGroups.map(x=>x===cur?{...x,label}:x):[...g.motifGroups,{id:'g'+Date.now().toString(36),label}]});refresh();return true;}
+  case 'motif-group-del':{const g=globalSettings(),d=deleteGroup(g,arg);await saveGlobal({motifs:d.motifs,motifGroups:d.motifGroups});refresh();return true;}
   case 'mood-target':await game.settings.set(ID,'moodTarget',arg==='all'?'all':'selected');refresh();return true;
   case 'mood':{const id=arg.split('~')[1],tk=targetTokens(scene,moodTarget());if(!tk.length)return warn('SizeNoSel'),false;
    if(!await setMoodMany(scene,tk,id))ui.notifications.info(L('MoodNone'));refresh();return true;}
@@ -179,6 +184,7 @@ function render(){
  const open=new Set([...bar.querySelectorAll('details[open]')].map(x=>x.dataset.menu));
  openGroups=new Set([...bar.querySelectorAll('details.mrd-scene-group[open]')].map(x=>x.dataset.folder));
  openImgGroups=new Set([...bar.querySelectorAll('details.mrd-img-group[open]')].map(x=>x.dataset.imgGroup));
+ for(const d of bar.querySelectorAll('details.mrd-motif-group'))closedMotifGroups[d.open?'delete':'add'](d.dataset.motifGroup);
  const vertical=game.settings.get(ID,'orient')==='v';bar.classList.toggle('is-vertical',vertical);
  const grip=`<div class="mrd-grip" title="${E(L('DragHint'))}"><img class="mrd-mark" src="${MARK}" alt="MR" draggable="false"><span class="mrd-title"><b>${E(L('Direction'))}</b><small>${E(L('Subtitle'))}</small></span></div>`;
  const orientBtn=`<button type="button" class="mrd-btn mrd-icon mrd-orient" data-mrd-action="orient" data-mrd-arg="" title="${E(L(vertical?'Orient_h':'Orient_v'))}" aria-label="${E(L(vertical?'Orient_h':'Orient_v'))}"><i class="fa-solid fa-${vertical?'ruler-horizontal':'ruler-vertical'}" aria-hidden="true"></i></button>`;
@@ -191,7 +197,12 @@ function render(){
  const music=find(cfg.music,'sound',sel),hasMusic=!!soundInfo(cfg.music,sel),playing=isPlaying(cfg.music,'music',sel);
  const motifs=g.motifs.filter(x=>cfg.motifs===null||cfg.motifs.includes(x.id));
  const noAudio=L('NoAudioHint');
- const motifMenu=`<details data-menu="motifs"><summary class="mrd-btn"><i class="fa-solid fa-wave-square" aria-hidden="true"></i><span>${E(L('Motifs'))}</span></summary><div class="mrd-menu mrd-motifs-menu"><p><strong>${E(L('Motifs'))}</strong></p><p class="mrd-status">${E(L('MotifsHelp'))}</p>${motifs.length?`<div class="mrd-motif-grid">${motifs.map(x=>soundInfo(x.music)?btn('motif',x.id+'~'+sel.id,x.label,isPlaying(x.music,'music')?'volume-high':x.icon||'music',pressed(0,isPlaying(x.music,'music')),'mrd-motif'+(isPlaying(x.music,'music')?' is-on':'')):btn('assign','motif~'+x.id,x.label,x.icon||'music',`aria-disabled="true"`,'mrd-motif mrd-off').replace(/title="[^"]*"/,`title="${E(x.label+' · '+noAudio)}"`)).join('')}</div>`:`<p class="mrd-status">${E(L('NoMotifsYet'))}</p><p>${btn('default-motifs','',L('AddMotifs'),'plus')}</p>`}</div></details>`;
+ // Se arrastran para ordenarlos o pasarlos a otra división; las divisiones, por su cabecera.
+ const mb=x=>{const drag=`draggable="true" data-motif-drag="${E(x.id)}"`,on=isPlaying(x.music,'music');return soundInfo(x.music)?btn('motif',x.id+'~'+sel.id,x.label,on?'volume-high':x.icon||'music',pressed(0,on)+' '+drag,'mrd-motif'+(on?' is-on':'')):btn('assign','motif~'+x.id,x.label,x.icon||'music',`aria-disabled="true" ${drag}`,'mrd-motif mrd-off').replace(/title="[^"]*"/,`title="${E(x.label+' · '+noAudio)}"`);};
+ const zone=(id,ms)=>`<div class="mrd-motif-grid" data-motif-zone="${E(id)}">${ms.map(mb).join('')}${ms.length?'':`<p class="mrd-status mrd-motif-empty">${E(L(id?'MotifGroup.Empty':'MotifGroup.Loose'))}</p>`}</div>`;
+ const parts=groupMotifs(motifs,g.motifGroups),hasGroups=parts.length>1;
+ const motifBody=parts.map(p=>p.id?`<details class="mrd-motif-group" data-motif-group="${E(p.id)}" ${closedMotifGroups.has(p.id)?'':'open'}><summary draggable="true" title="${E(L('MotifGroup.DragHint'))}"><span>${E(p.label)}</span><small>${p.motifs.length}</small><span class="mrd-mg-tools"><button type="button" data-mrd-action="motif-group-rename" data-mrd-arg="${E(p.id)}" title="${E(L('MotifGroup.Rename'))}" aria-label="${E(L('MotifGroup.Rename'))}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button><button type="button" data-mrd-action="motif-group-del" data-mrd-arg="${E(p.id)}" title="${E(L('MotifGroup.Delete'))}" aria-label="${E(L('MotifGroup.Delete'))}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span></summary>${zone(p.id,p.motifs)}</details>`:(p.motifs.length||hasGroups?zone('',p.motifs):'')).join('');
+ const motifMenu=`<details data-menu="motifs"><summary class="mrd-btn"><i class="fa-solid fa-wave-square" aria-hidden="true"></i><span>${E(L('Motifs'))}</span></summary><div class="mrd-menu mrd-motifs-menu"><p><strong>${E(L('Motifs'))}</strong></p><p class="mrd-status">${E(L('MotifsHelp'))}</p>${motifs.length?`${motifBody}<p class="mrd-motif-foot">${btn('motif-group-add','',L('MotifGroup.Add'),'folder-plus')}<span class="mrd-status">${E(L('MotifGroup.Help'))}</span></p>`:`<p class="mrd-status">${E(L('NoMotifsYet'))}</p><p>${btn('default-motifs','',L('AddMotifs'),'plus')}</p>`}</div></details>`;
  const handouts=cfg.handouts.length?`<details data-menu="handouts"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Handouts'))}" title="${E(L('Handouts'))}"><i class="fa-solid fa-file-image" aria-hidden="true"></i></summary><div class="mrd-menu"><p><strong>${E(L('Handouts'))}</strong></p><p class="mrd-status">${E(L('HandoutsHelp'))}</p>${cfg.handouts.map((h,i)=>btn('handout',sel.id+'~'+i,h.label||labelOf(h.ref,'journal',sel)||`#${i+1}`,'share-from-square')).join('')}</div></details>`:'';
  const shownImg=new Set(imageTiles(sel).map(t=>t.flags[ID].image));
  const posBtn=(i,p,def)=>`<button type="button" class="mrd-pos ${def?'is-def':''}" data-pos="${p}" data-mrd-action="image" data-mrd-arg="${E(sel.id+'~'+i+'~'+p)}" title="${E(L('Pos_'+p))}" aria-label="${E(L('Pos_'+p))}"><span></span></button>`;
@@ -255,6 +266,7 @@ function build(){
  bar.addEventListener('pointerdown',()=>toFront(bar),true);bar.addEventListener('toggle',e=>{if(e.target.open)toFront(bar);},true);
  closeOnOutside(()=>bar,'details[data-menu][open]');
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-mrd-action]');if(!b)return;e.preventDefault();if(b.dataset.mrdAction==='assign')for(const d of bar.querySelectorAll('details[open]'))d.open=false;dispatch(b.dataset.mrdAction,b.dataset.mrdArg).catch(fail);});
+ motifDrag(bar);
  bar.addEventListener('input',e=>{if(e.target.matches('.mrd-size-range,.mrd-size-val'))liveSize(Number(e.target.value),e.target);if(e.target.matches('.mrd-scene-filter'))filterScenes(e.target);});
  bar.addEventListener('change',e=>{
   if(e.target.matches('input[type=range]:not(.mrd-size-range)'))dispatch('level',e.target.value).catch(fail);
@@ -265,6 +277,32 @@ function build(){
  const side=()=>{const r=bar.getBoundingClientRect();bar.classList.toggle('side-right',r.left+r.width/2>innerWidth/2);};
  applyPos=enableRightDrag(bar,{get:()=>game.settings.get(ID,bar.classList.contains('is-vertical')?'posV':'pos'),save:p=>game.settings.set(ID,bar.classList.contains('is-vertical')?'posV':'pos',p),onMove:side});
  addEventListener('resize',fitHead);
+}
+/** Nombre de una división (null si se cancela). */
+const askName=(title,value)=>foundry.applications.api.DialogV2.prompt({classes:['mrd-win'],window:{title},content:`<input type="text" name="label" autofocus value="${E(value)}" placeholder="${E(L('MotifGroup.Placeholder'))}">`,ok:{label:L('MotifGroup.Save'),callback:(ev,b)=>b.form.elements.label.value.trim()||null},rejectClose:false});
+/** Arrastrar en el menú de motivos: un motivo se suelta delante o detrás de otro (en cualquier división) o en el hueco de una
+ *  división; una división se suelta delante de otra. Se guarda al soltar. */
+let closedMotifGroups=new Set();
+function motifDrag(bar){
+ let drag=null;
+ const clear=()=>bar.querySelectorAll('.drop-before,.drop-after,.drop-into').forEach(x=>x.classList.remove('drop-before','drop-after','drop-into'));
+ const spot=e=>{
+  if(drag?.kind==='motif'){const b=e.target.closest('[data-motif-drag]'),z=e.target.closest('[data-motif-zone]')??e.target.closest('details.mrd-motif-group')?.querySelector('[data-motif-zone]');if(!z)return null;
+   if(b&&b.dataset.motifDrag!==drag.id){const r=b.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;return {el:b,cls:after?'drop-after':'drop-before',group:z.dataset.motifZone,before:after?b.nextElementSibling?.dataset?.motifDrag??null:b.dataset.motifDrag};}
+   return {el:z,cls:'drop-into',group:z.dataset.motifZone,before:null};}
+  if(drag?.kind==='group'){const d=e.target.closest('details.mrd-motif-group');if(!d||d.dataset.motifGroup===drag.id)return null;const r=d.getBoundingClientRect(),after=e.clientY>r.top+Math.min(r.height/2,16);
+   return {el:d,cls:after?'drop-after':'drop-before',before:after?d.nextElementSibling?.dataset?.motifGroup??null:d.dataset.motifGroup};}
+  return null;};
+ bar.addEventListener('dragstart',e=>{
+  const m=e.target.closest?.('[data-motif-drag]'),g=e.target.closest?.('details.mrd-motif-group>summary');
+  drag=m?{kind:'motif',id:m.dataset.motifDrag}:g?{kind:'group',id:g.parentElement.dataset.motifGroup}:null;if(!drag)return;
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag.id);bar.querySelector('.mrd-motifs-menu')?.classList.add('is-dragging');
+ });
+ bar.addEventListener('dragover',e=>{if(!drag)return;const s=spot(e);clear();if(!s)return;e.preventDefault();e.dataTransfer.dropEffect='move';s.el.classList.add(s.cls);});
+ bar.addEventListener('drop',async e=>{if(!drag)return;const s=spot(e),d=drag;e.preventDefault();clear();if(!s)return;const g=globalSettings();
+  try{if(d.kind==='motif')await saveGlobal({motifs:moveMotif(g.motifs,d.id,s.group,s.before)});else await saveGlobal({motifGroups:moveGroup(g.motifGroups,d.id,s.before)});refresh();}catch(err){fail(err);}
+ });
+ bar.addEventListener('dragend',()=>{drag=null;clear();bar.querySelector('.mrd-motifs-menu')?.classList.remove('is-dragging');});
 }
 /** Barra de tamaño: mientras se arrastra se aplica a las fichas elegidas (una actualización cada vez, sin redibujar la barra); al soltar se guarda. */
 let pendingSize=null,sizeBusy=false;

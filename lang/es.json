@@ -317,5 +317,18 @@
  "MRDIR.Var.Add": "Elegir imagen para «{mood}»",
  "MRDIR.Var.Clear": "Quitar esta variante",
  "MRDIR.Var.Empty": "Ningún personaje coincide con el filtro.",
- "MRDIR.Var.Count": "{n} de {total}"
+ "MRDIR.Var.Count": "{n} de {total}",
+ "MRDIR.MotifGroup.Add": "Crear división",
+ "MRDIR.MotifGroup.Rename": "Renombrar división",
+ "MRDIR.MotifGroup.Delete": "Quitar división (sus motivos pasan arriba, sin división)",
+ "MRDIR.MotifGroup.Empty": "Arrastra aquí motivos",
+ "MRDIR.MotifGroup.Loose": "Suelta aquí para dejarlo sin división",
+ "MRDIR.MotifGroup.Help": "Arrastra los motivos para ordenarlos o cambiarlos de división.",
+ "MRDIR.MotifGroup.DragHint": "Arrastra la cabecera para mover la división; clic para plegarla",
+ "MRDIR.MotifGroup.Placeholder": "p. ej. Pejotas, Ánimos, Lugares…",
+ "MRDIR.MotifGroup.Save": "Guardar",
+ "MRDIR.Ed.MotifGroup": "División",
+ "MRDIR.Ed.NoGroup": "Sin división",
+ "MRDIR.Ed.MotifGroupsHint": "Agrupa los motivos en divisiones (por pejota, por ánimo, por lo que quieras). Arrastra el asa ⠿ para ordenar los motivos o pasarlos a otra división; la barra los muestra igual.",
+ "MRDIR.Ed.NewMotifGroup": "Nueva división"
 }

@@ -11,6 +11,7 @@ import {E} from './core/ids.mjs';
 import {IMAGE_POS} from './core/images.mjs';
 import {pickImages} from './image-picker.mjs';
 import {L} from './ui.mjs';
+import {groupMotifs,moveMotif,moveGroup} from './core/motif-groups.mjs';
 const {ApplicationV2}=foundry.applications.api;
 const getPath=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setPath=(o,p,v)=>{const ks=p.split('.'),last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v;};
@@ -62,12 +63,29 @@ export class DirectionEditor extends ApplicationV2{
   <fieldset class="wide"><legend>${E(L('Ed.Notes'))}</legend><textarea data-path="notes" rows="3">${E(c.notes)}</textarea></fieldset>
   <fieldset class="wide mrd-tools"><legend>${E(L('Ed.Tools'))}</legend><button type="button" data-act="auto"><i class="fa-solid fa-wand-magic-sparkles"></i> ${E(L('Ed.Auto'))}</button> ${others.length?`<select class="copy-from">${others.map(x=>`<option value="${x.scene.id}">${E(x.scene.name)}</option>`).join('')}</select><button type="button" data-act="copy"><i class="fa-solid fa-copy"></i> ${E(L('Ed.Copy'))}</button>`:''} <button type="button" data-act="unconfig" class="danger"><i class="fa-solid fa-eraser"></i> ${E(L('Ed.Unconfig'))}</button></fieldset></div>`;
  }
+ /** Motivos por divisiones: cabecera de cada división (nombre, quitar) y sus motivos; el asa ⠿ arrastra. */
+ motifRows(g){
+  const idx=new Map(g.motifs.map((m,i)=>[m.id,i])),gi=new Map(g.motifGroups.map((x,i)=>[x.id,i]));
+  const opts=cur=>`<option value="">${E(L('Ed.NoGroup'))}</option>`+g.motifGroups.map(x=>`<option value="${E(x.id)}" ${x.id===cur?'selected':''}>${E(x.label)}</option>`).join('');
+  const mrow=m=>{const i=idx.get(m.id);return `<div class="mrd-row mrd-emotif" data-emotif="${E(m.id)}"><span class="mrd-handle" draggable="true" data-edrag="motif" title="${E(L('MotifGroup.Help'))}" aria-hidden="true">⠿</span><input data-gpath="motifs.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(m.label)}"><input class="icon" data-gpath="motifs.${i}.icon" value="${E(m.icon)}">${this.refField('g:motifs.'+i+'.music','sound',m.music,{test:'music'})}<select data-motif-group="${E(m.id)}" title="${E(L('Ed.MotifGroup'))}" aria-label="${E(L('Ed.MotifGroup'))}">${opts(gi.has(m.group)?m.group:'')}</select><button type="button" data-act="gdel" data-list="motifs" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`;};
+  return groupMotifs(g.motifs,g.motifGroups).map(p=>{const body=`<div class="mrd-ezone" data-ezone="${E(p.id)}">${p.motifs.map(mrow).join('')||(p.id?`<p class="mrd-hint mrd-ezone-empty">${E(L('MotifGroup.Empty'))}</p>`:'')}</div>`;
+   return p.id?`<div class="mrd-egroup" data-egroup="${E(p.id)}"><div class="mrd-row mrd-egroup-head"><span class="mrd-handle" draggable="true" data-edrag="group" title="${E(L('MotifGroup.DragHint'))}" aria-hidden="true">⠿</span><i class="fa-solid fa-folder-open" aria-hidden="true"></i><input data-gpath="motifGroups.${gi.get(p.id)}.label" value="${E(p.label)}" aria-label="${E(L('Ed.MotifGroup'))}"><small>${p.motifs.length}</small><button type="button" data-act="gdel" data-list="motifGroups" data-i="${gi.get(p.id)}" title="${E(L('MotifGroup.Delete'))}"><i class="fa-solid fa-trash"></i></button></div>${body}</div>`:body;}).join('');
+ }
+ /** Arrastre del asa ⠿: un motivo delante/detrás de otro o al final de una división; una división delante/detrás de otra. */
+ motifDropSpot(e){
+  const d=this.mdrag;if(!d)return null;
+  if(d.kind==='motif'){const r=e.target.closest('[data-emotif]'),z=e.target.closest('[data-ezone]')??e.target.closest('[data-egroup]')?.querySelector('[data-ezone]');if(!z)return null;
+   if(r&&r.dataset.emotif!==d.id){const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;return {el:r,cls:after?'drop-after':'drop-before',group:z.dataset.ezone,before:after?r.nextElementSibling?.dataset?.emotif??null:r.dataset.emotif};}
+   return {el:z,cls:'over',group:z.dataset.ezone,before:null};}
+  const gEl=e.target.closest('[data-egroup]');if(!gEl||gEl.dataset.egroup===d.id)return null;const b=gEl.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;
+  return {el:gEl,cls:after?'drop-after':'drop-before',before:after?gEl.nextElementSibling?.dataset?.egroup??null:gEl.dataset.egroup};
+ }
  globalTab(g){
   const row=(kind,i,it,extra='')=>`<div class="mrd-row"><input data-gpath="${kind}.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(it.label)}">${extra}<button type="button" data-act="gdel" data-list="${kind}" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`;
   // Casilla compacta: texto corto a la vista y la explicación completa al pasar el ratón.
   const chip=(path,on,key,tip,icon)=>`<label class="mrd-chip" title="${E(L(tip))}"><input type="checkbox" data-gpath="${path}" data-bool ${on?'checked':''}><i class="fa-solid fa-${icon}" aria-hidden="true"></i> ${E(L(key))}</label>`;
   return `<div class="mrd-cols"><fieldset><legend>${E(L('Ed.Fade'))}</legend><label><input type="number" min="0.3" max="10" step=".5" data-gpath="fade" data-num value="${g.fade??3.5}"> s</label></fieldset>
-  <fieldset class="wide"><legend>${E(L('Ed.GMotifs'))}</legend>${g.motifs.map((m,i)=>row('motifs',i,m,`<input class="icon" data-gpath="motifs.${i}.icon" value="${E(m.icon)}">${this.refField('g:motifs.'+i+'.music','sound',m.music,{test:'music'})}`)).join('')}<button type="button" data-act="gadd-motif"><i class="fa-solid fa-plus"></i> ${E(L('Ed.AddMotif'))}</button> <button type="button" data-act="gdefault-motifs">${E(L('Ed.DefaultMotifs'))}</button></fieldset>
+  <fieldset class="wide mrd-emotifs"><legend>${E(L('Ed.GMotifs'))}</legend><p class="mrd-hint">${E(L('Ed.MotifGroupsHint'))}</p>${this.motifRows(g)}<button type="button" data-act="gadd-motif"><i class="fa-solid fa-plus"></i> ${E(L('Ed.AddMotif'))}</button> <button type="button" data-act="gadd-motif-group"><i class="fa-solid fa-folder-plus"></i> ${E(L('MotifGroup.Add'))}</button> <button type="button" data-act="gdefault-motifs">${E(L('Ed.DefaultMotifs'))}</button></fieldset>
   <fieldset class="wide"><legend>${E(L('Ed.GEffects'))}</legend>${g.effects.map((m,i)=>row('effects',i,m,`<input class="icon" data-gpath="effects.${i}.icon" value="${E(m.icon)}">${this.refField('g:effects.'+i+'.sound','sound',m.sound,{test:'fx'})}`)).join('')}<div class="mrd-dropzone" data-drop-add="g:effects" data-accept="sound">${E(L('Ed.DropSounds'))}</div></fieldset>
   <fieldset class="wide"><legend>${E(L('Ed.GMoods'))}</legend><p class="mrd-hint">${E(L('Ed.GMoodsHint'))}</p>${g.moods.map((m,i)=>`<div class="mrd-row"><input data-gpath="moods.${i}.label" placeholder="${E(moodLabel(m))}" value="${E(m.label)}"><input class="icon" data-gpath="moods.${i}.icon" title="Font Awesome" value="${E(m.icon)}"><button type="button" data-act="gdel" data-list="moods" data-i="${i}"><i class="fa-solid fa-trash"></i></button></div>`).join('')}<button type="button" data-act="gadd-mood"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button> <button type="button" data-act="variants"><i class="fa-solid fa-masks-theater"></i> ${E(L('Var.Open'))}</button></fieldset>
   <fieldset class="wide"><legend>${E(L('Ed.Milestones'))}</legend><div class="mrd-ms-list">${g.markers.milestones.map((m,i)=>`<div class="mrd-ms"><input data-gpath="markers.milestones.${i}.label" placeholder="${E(L('Ed.Label'))}" value="${E(m.label)}" aria-label="${E(L('Ed.Label'))}">${chip(`markers.milestones.${i}.public`,m.public!==false,'Ed.MsPublicShort','Ed.MsPublic','eye')}<button type="button" data-act="gdel" data-list="markers.milestones" data-i="${i}" title="${E(L('Ed.Delete'))}"><i class="fa-solid fa-trash"></i></button></div>`).join('')}</div><button type="button" data-act="gadd-milestone"><i class="fa-solid fa-plus"></i> ${E(L('Ed.Add'))}</button></fieldset>
@@ -95,9 +113,16 @@ export class DirectionEditor extends ApplicationV2{
    root.dataset.mrdBound='1';
    root.addEventListener('click',e=>this.onClick(e));
    root.addEventListener('change',e=>this.onChange(e));
-   root.addEventListener('dragover',e=>{if(e.target.closest('[data-drop],[data-drop-add]')){e.preventDefault();e.target.closest('[data-drop],[data-drop-add]').classList.add('over');}});
+   const clr=()=>root.querySelectorAll('.mrd-emotifs .drop-before,.mrd-emotifs .drop-after,.mrd-emotifs .over').forEach(x=>x.classList.remove('drop-before','drop-after','over'));
+   root.addEventListener('dragstart',e=>{const h=e.target.closest?.('[data-edrag]');if(!h)return;const kind=h.dataset.edrag;
+    this.mdrag={kind,id:kind==='motif'?h.closest('[data-emotif]').dataset.emotif:h.closest('[data-egroup]').dataset.egroup};
+    e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',this.mdrag.id);e.dataTransfer.setDragImage(h.closest(kind==='motif'?'[data-emotif]':'[data-egroup]'),12,12);});
+   root.addEventListener('dragend',()=>{this.mdrag=null;clr();});
+   root.addEventListener('dragover',e=>{if(this.mdrag){clr();const s=this.motifDropSpot(e);if(s){e.preventDefault();s.el.classList.add(s.cls);}return;}
+    if(e.target.closest('[data-drop],[data-drop-add]')){e.preventDefault();e.target.closest('[data-drop],[data-drop-add]').classList.add('over');}});
    root.addEventListener('dragleave',e=>e.target.closest?.('[data-drop],[data-drop-add]')?.classList.remove('over'));
-   root.addEventListener('drop',e=>this.onDrop(e));
+   root.addEventListener('drop',e=>{if(!this.mdrag)return this.onDrop(e);e.preventDefault();clr();const s=this.motifDropSpot(e),d=this.mdrag;this.mdrag=null;if(!s)return;
+    this.commitGlobal(g=>{if(d.kind==='motif')g.motifs=moveMotif(g.motifs,d.id,s.group,s.before);else g.motifGroups=moveGroup(g.motifGroups,d.id,s.before);});});
   }
   // El buscador filtra la lista en el sitio, sin rehacer la ventana en cada tecla.
   root.querySelector('.mrd-filter')?.addEventListener('input',e=>{this.filter=e.target.value;const q=this.filter.toLowerCase();for(const b of root.querySelectorAll('.mrd-ed-item'))b.hidden=!!q&&!b.textContent.toLowerCase().includes(q);});
@@ -115,6 +140,7 @@ export class DirectionEditor extends ApplicationV2{
  async onChange(e){
   const t=e.target;
   if(t.matches('[data-motif]'))return this.commit(c=>{const all=globalSettings().motifs.map(m=>m.id),on=new Set(c.motifs??all);t.checked?on.add(t.dataset.motif):on.delete(t.dataset.motif);c.motifs=all.every(x=>on.has(x))?null:[...on];},{rerender:false});
+  if(t.matches('[data-motif-group]'))return this.commitGlobal(g=>{g.motifs=moveMotif(g.motifs,t.dataset.motifGroup,t.value);});
   if(t.matches('[data-gpath]')){const v=t.dataset.bool!==undefined?t.checked:t.dataset.lines!==undefined?t.value.split(/\r?\n/):t.dataset.num!==undefined?Number(t.value):t.value;return this.commitGlobal(g=>setPath(g,t.dataset.gpath,v),{rerender:false});}
   if(this.tab==='floor'&&this.perspChange(t))return;
   if(t.matches('[data-path]')){
@@ -146,6 +172,7 @@ export class DirectionEditor extends ApplicationV2{
    case 'clear-anchors':return this.stageCommit(s=>{s.anchors=[];});
    case 'variants':return openVariants();
    case 'gadd-mood':return this.commitGlobal(g=>g.moods.push({id:'a'+Date.now().toString(36),label:L('Ed.NewMood'),icon:'face-meh'}));
+   case 'gadd-motif-group':return this.commitGlobal(g=>g.motifGroups.push({id:'g'+Date.now().toString(36),label:L('Ed.NewMotifGroup')}));
    case 'gadd-motif':return this.commitGlobal(g=>g.motifs.push({id:'m'+Date.now().toString(36),label:L('Ed.NewMotif'),icon:'music',music:null}));
    case 'gdefault-motifs':return this.commitGlobal(g=>{const have=new Set(g.motifs.map(m=>m.id));for(const [id,es,en,icon] of DEFAULT_MOTIFS)if(!have.has(id))g.motifs.push({id,label:game.i18n.lang==='es'?es:en,icon,music:null});});
    case 'gadd-milestone':return this.commitGlobal(g=>g.markers.milestones.push({id:'h'+Date.now().toString(36),label:L('Ed.NewMilestone'),public:true}));
