@@ -159,7 +159,7 @@ Hooks.once('mrDireccion.ready', async api => {
 Hooks.on('mrDireccion.sceneChanged', (scene, cfg) => { /* … */ });
 ```
 
-`registerPack`, `importPack`, `exportPack`, `dispatch(accion, arg)` y los hooks `mrDireccion.sceneChanged`, `.motif` y `.marker` están descritos en [`docs/DISENO.md`](docs/DISENO.md). Conversor desde *El Trono de la Sed*: `node tools/convert_trono.mjs <carpeta-de-trono>` genera [`examples/trono-de-la-sed.pack.json`](examples/trono-de-la-sed.pack.json) (29 escenas, 12 motivos), que se importa con el Editor. Aventuras que ya la usan: [MR- EIDOLON](https://github.com/ManuRomera/mr-eidolon) (Mothership, ES/EN) y [MR- La Rima de la Doncella](https://github.com/ManuRomera/mr-doncella-escarcha).
+`registerPack`, `importPack`, `exportPack`, `dispatch(accion, arg)` y los hooks `mrDireccion.sceneChanged`, `.motif` y `.marker` están descritos en [`docs/DISENO.md`](docs/DISENO.md). Conversor desde *El Trono de la Sed*: `node tools/convert_trono.mjs <carpeta-de-trono>` genera [`examples/trono-de-la-sed.pack.json`](examples/trono-de-la-sed.pack.json) (29 escenas, 12 motivos), que se importa con el Editor. Aventuras que ya la usan: [MR- EIDOLON](https://github.com/ManuRomera/mr-eidolon) (Mothership, ES/EN) y [MR · El Trono de la Sed](https://github.com/ManuRomera/mr-trono-de-la-sed) (Legend in the Mist).
 
 ### 🛠️ Desarrollo
 
@@ -311,7 +311,7 @@ Hooks.once('mrDireccion.ready', async api => {
 Hooks.on('mrDireccion.sceneChanged', (scene, cfg) => { /* … */ });
 ```
 
-`registerPack`, `importPack`, `exportPack`, `dispatch(action, arg)` and the hooks `mrDireccion.sceneChanged`, `.motif` and `.marker` are described in [`docs/DESIGN.md`](docs/DESIGN.md). Converter from *The Throne of Thirst*: `node tools/convert_trono.mjs <trono-folder>` writes [`examples/trono-de-la-sed.pack.json`](examples/trono-de-la-sed.pack.json) (29 scenes, 12 motifs), which you import from the Editor. Adventures that already use it: [MR- EIDOLON](https://github.com/ManuRomera/mr-eidolon) (Mothership, ES/EN) and [MR- La Rima de la Doncella](https://github.com/ManuRomera/mr-doncella-escarcha).
+`registerPack`, `importPack`, `exportPack`, `dispatch(action, arg)` and the hooks `mrDireccion.sceneChanged`, `.motif` and `.marker` are described in [`docs/DESIGN.md`](docs/DESIGN.md). Converter from *The Throne of Thirst*: `node tools/convert_trono.mjs <trono-folder>` writes [`examples/trono-de-la-sed.pack.json`](examples/trono-de-la-sed.pack.json) (29 scenes, 12 motifs), which you import from the Editor. Adventures that already use it: [MR- EIDOLON](https://github.com/ManuRomera/mr-eidolon) (Mothership, ES/EN) and [MR · El Trono de la Sed](https://github.com/ManuRomera/mr-trono-de-la-sed) (Legend in the Mist).
 
 ### 🛠️ Development
 
