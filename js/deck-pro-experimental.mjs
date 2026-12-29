@@ -86,9 +86,10 @@ function recopilarEstado() {
   const gain=(n,fallback=null)=>typeof n==="number"&&Number.isFinite(n)?Math.min(1,Math.max(0,n)):fallback;
   // Older MR Dirección installations support the historical music level only.
   const musicLevel=gain(mix.level,.3),sharedChannels=typeof dir?.mix==="function";
+  const toggles=typeof dir?.presentationState==="function",presentation=toggles?dir.presentationState(sc):null;
 
   const playing = sonidosActivos();
-  const musicPaths = new Set(playing.filter(s => s.flags?.[DIR]?.ch !== "fx").map(s => s.path));
+  const musicPaths = new Set(playing.filter(s => toggles?s.flags?.[DIR]?.ch === "music":s.flags?.[DIR]?.ch !== "fx").map(s => s.path));
   const fxPaths = new Set(playing.filter(s => s.flags?.[DIR]?.ch === "fx").map(s => s.path));
   const musicaSonando = playing.filter(s => s.flags?.[DIR]?.ch !== "fx").map(s => s.name);
 
@@ -124,7 +125,7 @@ function recopilarEstado() {
     .filter(c => c.ok)
     .map(({ idx, label, activo }) => ({ idx, label, activo }));
 
-  const imagenes = (cfg.images || []).map((im, idx) => ({ idx, label: im.label || `Imagen ${idx + 1}` }));
+  const imagenes = (cfg.images || []).map((im, idx) => ({ idx, label: im.label || `Imagen ${idx + 1}`, activo: presentation?.images?.includes(idx)===true }));
   const handouts = (cfg.handouts || []).map((h, idx) => ({ idx, label: h.label || `Handout ${idx + 1}` }));
 
   return {
@@ -132,7 +133,8 @@ function recopilarEstado() {
     escena: sc?.navName || sc?.name || "",
     ambiente: sc?.flags?.[DIR]?.ambient || "",
     tieneMusicaEscena: Boolean(cfg.music),
-    musicaEscenaActiva: Boolean(pathEscena && musicPaths.has(pathEscena)),
+    musicaEscenaActiva: presentation?presentation.music===true:Boolean(pathEscena && musicPaths.has(pathEscena)),
+    lecturaActiva: presentation?.reading===true,toggleSupport:toggles,
     tieneFiguras: Boolean(cfg.figures?.length),
     tieneLectura: Boolean(cfg.reading),
     escenas,
@@ -167,9 +169,10 @@ async function ejecutarOrden(ord,e){
  if(action==="foundry-pause"){await game.togglePause(!game.paused,{broadcast:true});return;}
  if(action==="stop"){await silenciarTodo();return;}
  if(["music","motif","activate"].includes(action))await silenciarNativos();
+ if(action==="music-toggle"&&!game.modules.get(DIR)?.api?.presentationState?.(canvas?.scene)?.music)await silenciarNativos();
  if(!active(e))return;
  const dir=game.modules.get(DIR)?.api;
- if(dir?.dispatch){if(["master-level","fx-level"].includes(action)&&typeof dir.mix!=="function")throw new Error("Actualiza MR Dirección para los canales de mezcla independientes");const command=action==="music-level"&&typeof dir.mix!=="function"?"level":action;const ok=await dir.dispatch(command,arg);if(ok===false)throw new Error("MR Dirección no pudo ejecutar esta acción");if(action==="activate"){const sc=game.scenes.get(arg);if(sc&&canvas?.scene?.id!==sc.id)await sc.view();}}
+ if(dir?.dispatch){if(["read-toggle","music-toggle","image-toggle"].includes(action)&&typeof dir.presentationState!=="function")throw new Error("Actualiza MR Dirección para los interruptores");if(["master-level","fx-level"].includes(action)&&typeof dir.mix!=="function")throw new Error("Actualiza MR Dirección para los canales de mezcla independientes");const command=action==="music-level"&&typeof dir.mix!=="function"?"level":action;const ok=await dir.dispatch(command,arg);if(ok===false)throw new Error("MR Dirección no pudo ejecutar esta acción");if(action==="activate"){const sc=game.scenes.get(arg);if(sc&&canvas?.scene?.id!==sc.id)await sc.view();}}
  else if(action==="activate"&&arg){const sc=game.scenes.get(arg);if(!sc)throw new Error("Escena no disponible");await sc.activate();}
  else throw new Error("MR Dirección no disponible");
 }
@@ -274,6 +277,6 @@ if(FIRST)Hooks.once("ready",()=>{
  if(!GM())return;
  if(game.modules.get(MOD)?.api)game.modules.get(MOD).api.deckProPrivate={start:startDeck,stop:stopDeck,status:()=>({...last})};
  if(setting().enabled)startDeck();
- for(const h of ["canvasReady","pauseGame","updatePlaylistSound","updateScene"])Hooks.on(h,()=>{if(active())enviarEstado();});
+ for(const h of ["canvasReady","pauseGame","updatePlaylistSound","updateScene","createTile","updateTile","deleteTile","renderJournalSheet","closeJournalSheet","renderJournalEntrySheet","closeJournalEntrySheet"])Hooks.on(h,()=>{if(active())enviarEstado();});
  Hooks.on("updateSetting",d=>{if(active()&&d.key===DIR+".mix")enviarEstado();});
 });

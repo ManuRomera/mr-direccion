@@ -1,3 +1,8 @@
+## 0.19.4 — MR Deck Pro experimental: interruptores sincronizados
+
+- ES: lectura de escena, música de escena e imágenes funcionan como interruptores; el estado real de la ventana/página, audio y baldosa gobierna la iluminación. Los motivos y FX continúan siendo independientes; apagar música no interrumpe los efectos. Pulsadores antiguos compatibles.
+- EN: read scene, scene music and images now support synchronized toggles; actual sheet/page, track and tile state drives the active indicators. Stopping music preserves sound effects. Legacy actions remain compatible.
+
 ## 0.19.3 — MR Deck Pro experimental: mezclador independiente
 
 - ES: nivel general, música y efectos por separado, sincronizados con la barra de MR Dirección. Los ajustes y macros antiguos siguen controlando música; los FX conservan su ganancia original.

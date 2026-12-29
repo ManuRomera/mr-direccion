@@ -37,6 +37,7 @@ export async function playRef(ref,scene){
 export async function stopAudio(){
  for(const s of channelPlaying())if(['music','fx'].includes(s.getFlag(ID,'ch')))await s.parent.stopSound(s);
 }
+export async function stopMusic(){for(const s of channelPlaying('music'))await s.parent.stopSound(s);}
 export async function stopEffects(){for(const s of channelPlaying('fx'))await s.parent.stopSound(s);}
 export async function playEffect(ref,scene){
  const info=soundInfo(ref,scene);if(!info)return false;

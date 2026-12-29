@@ -63,3 +63,23 @@ test('legacy level action still controls MUSIC, new master and FX dispatch indep
  assert.equal(await dispatch('quiet'),true);close(x.music.volume,.126);close(x.fx.volume,.1);
  assert.equal(x.state.level,.9);assert.equal(x.state.musicLevel,.9);assert.equal(x.state.masterLevel,.5);assert.equal(x.state.fxLevel,.25);
 });
+
+test('reading toggle follows the actual journal sheet, page, manual open/close; music off leaves FX intact',async()=>{
+ const x=mock(),{dispatch,presentationState}=await import('../js/director.mjs');
+ const sheet={rendered:false,pageId:'',async render(_force,opts){this.rendered=true;this.pageId=opts.pageId??'';},async close(){this.rendered=false;}};
+ const page={id:'p1',documentName:'JournalEntryPage',parent:{sheet}},cfg={ref:{name:'Escena'},reading:{uuid:'JournalEntry.J.JournalEntryPage.p1'},music:{src:'music.ogg'},images:[{label:'Pista',ref:{src:'pista.webp'},pos:'center'}]};
+ globalThis.fromUuidSync=()=>page;
+ const scene={id:'s',name:'Escena',width:1000,height:800,tiles:[{id:'foreign',flags:{}},{id:'tile1',flags:{[ID]:{image:0}},hidden:false}],getFlag:(_id,k)=>k==='config'?cfg:null,
+  async deleteEmbeddedDocuments(_type,ids){this.tiles=this.tiles.filter(t=>!ids.includes(t.id));}};
+ game.scenes.contents.push(scene);canvas.scene=scene;
+ assert.equal(presentationState(scene).reading,false);
+ assert.equal(await dispatch('read-toggle','s'),true);assert.equal(presentationState(scene).reading,true);
+ sheet.pageId='different';assert.equal(presentationState(scene).reading,false);
+ await dispatch('read-toggle','s');assert.equal(presentationState(scene).reading,true);
+ await sheet.close();assert.equal(presentationState(scene).reading,false);
+ await dispatch('read-toggle','s');await dispatch('read-toggle','s');assert.equal(sheet.rendered,false);
+ assert.deepEqual(presentationState(scene).images,[0]);await dispatch('image-toggle','s~0');assert.deepEqual(presentationState(scene).images,[]);assert.deepEqual(scene.tiles.map(x=>x.id),['foreign']);
+ assert.equal(presentationState(scene).music,true);await dispatch('music-toggle','s');assert.equal(presentationState(scene).music,false);assert.equal(x.fx.playing,true);assert.equal(x.native.playing,true);
+ await dispatch('music-toggle','s');assert.equal(presentationState(scene).music,true);assert.equal(x.fx.playing,true);
+ delete globalThis.fromUuidSync;
+});

@@ -8,12 +8,13 @@ import {groupMotifs,moveMotif,moveGroup,deleteGroup} from './core/motif-groups.m
 import {E} from './core/ids.mjs';
 import {previewPlace} from './core/geometry.mjs';
 import {AMBIENTS} from './core/crossfade.mjs';
-import {mix,applyMix,playRef,stopAudio,stopEffects,playEffect,setAmbient,quiesceNative,fadeSeconds} from './audio.mjs';
+import {mix,applyMix,playRef,stopAudio,stopMusic,stopEffects,playEffect,setAmbient,quiesceNative,fadeSeconds} from './audio.mjs';
 import {options,placeActors,castOf,resolveActors,resizeTokens,targetTokens,setOption,fitScreen,visibleBounds} from './figures.mjs';
 import {L,enableRightDrag,closeOnOutside} from './ui.mjs';
 import {toggleMarkersPanel,toggleMilestone,setClock} from './markers.mjs';
 import {applySceneMood,scenePaused,pauseScene,pauseAll,setMoodMany,moodSummary,pauseMany,moodLabel,isVideoDoc} from './moods.mjs';
 import {MOOD_NORMAL} from './core/schema.mjs';
+import {readingVisible,displayedImages} from './core/toggle-state.mjs';
 const MARK=`modules/${ID}/brand/MR_09_Monograma_Marfil_Transparente.png`;
 let bar,queue=Promise.resolve(),queued=false,selectedId=null,applyPos=()=>{};
 const activeGM=()=>game.user.isGM&&(!game.users.activeGM||game.users.activeGM.id===game.user.id);
@@ -28,7 +29,7 @@ const pressed=(s,v)=>`aria-pressed="${!!v}"`;
 function btn(action,arg,text,icon,extra='',cls=''){return `<button type="button" class="mrd-btn ${cls}" data-mrd-action="${action}" data-mrd-arg="${E(arg)}" title="${E(text)}" ${extra}><i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${E(text)}</span></button>`;}
 export async function dispatch(action,arg=''){
  if(!game.user.isGM)return false;
- const free=['variants','read','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient','videos','mood-target','mood','mood-video','motif-group-add','motif-group-rename','motif-group-del'];
+ const free=['variants','read','read-toggle','fit','recenter','compact','editor','tutorial','markers','handout','view','assign','default-motifs','size-target','hide','toggle-hidden','orient','videos','mood-target','mood','mood-video','motif-group-add','motif-group-rename','motif-group-del'];
  if(!free.includes(action)&&!activeGM()){warn('ActiveGM');return false;}
  arg=arg.replace(/(^|~)@(?=~|$)/g,'$1'+(subject()?.id??''));
  const scene=sceneById(arg.split('~')[0]);
@@ -44,9 +45,14 @@ export async function dispatch(action,arg=''){
   case 'tutorial':game.modules.get(ID).api.startTutorial();return true;
   case 'markers':toggleMarkersPanel();return true;
   case 'view':if(scene){selectedId=scene.id;await scene.view();refresh();}return true;
-  case 'read':{const d=find(sceneConfig(scene)?.reading,'journal',scene);if(!d)return warn('NoReading'),false;
-   const doc=d.sheet||d.parent?.sheet?d:await fromUuid(d.uuid);if(!doc)return warn('NoReading'),false;const page=doc.documentName==='JournalEntryPage'?doc:null,j=page?page.parent:doc;await j.sheet.render(true,page?{pageId:page.id}:{});return true;}
+  case 'read':case 'read-toggle':{const d=find(sceneConfig(scene)?.reading,'journal',scene);if(!d)return warn('NoReading'),false;
+   const doc=d.sheet||d.parent?.sheet?d:await fromUuid(d.uuid);if(!doc)return warn('NoReading'),false;const target=readingTarget(doc);if(!target?.sheet)return warn('NoReading'),false;
+   if(action==='read-toggle'&&readingVisible(target.sheet,target.pageId)){await target.sheet.close();refresh();return true;}
+   await target.sheet.render(true,target.pageId?{pageId:target.pageId}:{});refresh();return true;}
   case 'image':{const [,i,pos]=arg.split('~');return showImage(scene,Number(i),pos);}
+  case 'image-toggle':{const [,i]=arg.split('~'),idx=Number(i);if(!scene||!sceneConfig(scene)?.images[idx])return false;
+   if(displayedImages(scene,ID).has(idx)){await scene.deleteEmbeddedDocuments('Tile',imageTiles(scene,idx).map(t=>t.id));refresh();return true;}
+   const ok=await showImage(scene,idx);refresh();return ok;}
   case 'image-hide':{const [,i]=arg.split('~');await scene?.deleteEmbeddedDocuments('Tile',imageTiles(scene,Number(i)).map(t=>t.id));return true;}
   case 'images-clear':await scene?.deleteEmbeddedDocuments('Tile',imageTiles(scene).map(t=>t.id));return true;
   case 'handout':{const idx=Number(arg.split('~')[1]),h=sceneConfig(scene)?.handouts[idx];if(h)await showHandout(h.ref,scene);return !!h;}
@@ -77,9 +83,11 @@ export async function dispatch(action,arg=''){
     if(cfg?.music){await quiesceNative(scene);if(await playRef(cfg.music,scene)){setTimeout(()=>quiesceNative(scene).catch(()=>{}),700);}else if(!soundInfo(cfg.music,scene))warn('NoSound');}
     if(cfg?.ambient)await setAmbient(scene,cfg.ambient);break;}
    case 'music':if(!(cfg?.music&&await playRef(cfg.music,scene))&&!soundInfo(cfg?.music,scene))warn('NoSound');break;
+   case 'music-toggle':if(!cfg?.music||!soundInfo(cfg.music,scene))return warn('NoSound'),false;
+    if(isPlaying(cfg.music,'music',scene))await stopMusic();else if(!await playRef(cfg.music,scene))return false;break;
    case 'motif':{const [id]=arg.split('~'),m=g.motifs.find(x=>x.id===id);const sc=sceneById(arg.split('~')[1]);
     if(!m||!soundInfo(m.music))return warn('NoSound'),false;
-    if(isPlaying(m.music,'music')){const back=sc&&sceneConfig(sc)?.music;if(back&&soundInfo(back,sc))await playRef(back,sc);else await stopAudio();}
+    if(isPlaying(m.music,'music')){const back=sc&&sceneConfig(sc)?.music;if(back&&soundInfo(back,sc)&&soundInfo(back,sc).path!==soundInfo(m.music,sc)?.path)await playRef(back,sc);else await stopMusic();}
     else await playRef(m.music,sc);
     Hooks.callAll('mrDireccion.motif',m.id,sc);break;}
    case 'effect':{const [k,i]=arg.split('~');const item=k==='g'?g.effects.find(e=>e.id===i):sceneConfig(scene)?.cues[Number(i)];if(!(item&&await playEffect(item.sound,scene))&&!soundInfo(item?.sound,scene))warn('NoSound');break;}
@@ -115,6 +123,16 @@ async function assign(arg){
  else if(kind==='geffect')await saveGlobal({effects:g.effects.map(e=>e.id===a?{...e,sound:ref}:e)});
  else return false;
  ui.notifications.info(L('Assigned'));refresh();return true;
+}
+function readingTarget(doc){
+ if(!doc)return null;
+ const page=doc.documentName==='JournalEntryPage'?doc:null,j=page?page.parent:doc;
+ return {sheet:j?.sheet,pageId:page?.id??null};
+}
+/** Actual client-side state, not a local toggle flag: manual closing, page navigation and tile deletion are reflected. */
+export function presentationState(scene=subject()){
+ const cfg=sceneConfig(scene),target=readingTarget(find(cfg?.reading,'journal',scene));
+ return {reading:readingVisible(target?.sheet,target?.pageId),images:[...displayedImages(scene,ID)],music:isPlaying(cfg?.music,'music',scene)};
 }
 /** Baldosas que ha puesto el módulo para las imágenes de la escena (todas o la de un índice). */
 const imageTiles=(scene,i=null)=>scene?scene.tiles.filter(t=>{const v=t.flags?.[ID]?.image;return v!==undefined&&(i===null||v===i);}):[];
@@ -206,7 +224,7 @@ function render(){
  const motifBody=parts.map(p=>p.id?`<details class="mrd-motif-group" data-motif-group="${E(p.id)}" ${closedMotifGroups.has(p.id)?'':'open'}><summary draggable="true" title="${E(L('MotifGroup.DragHint'))}"><span>${E(p.label)}</span><small>${p.motifs.length}</small><span class="mrd-mg-tools"><button type="button" data-mrd-action="motif-group-rename" data-mrd-arg="${E(p.id)}" title="${E(L('MotifGroup.Rename'))}" aria-label="${E(L('MotifGroup.Rename'))}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button><button type="button" data-mrd-action="motif-group-del" data-mrd-arg="${E(p.id)}" title="${E(L('MotifGroup.Delete'))}" aria-label="${E(L('MotifGroup.Delete'))}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span></summary>${zone(p.id,p.motifs)}</details>`:(p.motifs.length||hasGroups?zone('',p.motifs):'')).join('');
  const motifMenu=`<details data-menu="motifs"><summary class="mrd-btn"><i class="fa-solid fa-wave-square" aria-hidden="true"></i><span>${E(L('Motifs'))}</span></summary><div class="mrd-menu mrd-motifs-menu"><p><strong>${E(L('Motifs'))}</strong></p><p class="mrd-status">${E(L('MotifsHelp'))}</p>${motifs.length?`${motifBody}<p class="mrd-motif-foot">${btn('motif-group-add','',L('MotifGroup.Add'),'folder-plus')}<span class="mrd-status">${E(L('MotifGroup.Help'))}</span></p>`:`<p class="mrd-status">${E(L('NoMotifsYet'))}</p><p>${btn('default-motifs','',L('AddMotifs'),'plus')}</p>`}</div></details>`;
  const handouts=cfg.handouts.length?`<details data-menu="handouts"><summary class="mrd-btn mrd-icon" aria-label="${E(L('Handouts'))}" title="${E(L('Handouts'))}"><i class="fa-solid fa-file-image" aria-hidden="true"></i></summary><div class="mrd-menu"><p><strong>${E(L('Handouts'))}</strong></p><p class="mrd-status">${E(L('HandoutsHelp'))}</p>${cfg.handouts.map((h,i)=>btn('handout',sel.id+'~'+i,h.label||labelOf(h.ref,'journal',sel)||`#${i+1}`,'share-from-square')).join('')}</div></details>`:'';
- const shownImg=new Set(imageTiles(sel).map(t=>t.flags[ID].image));
+ const shownImg=displayedImages(sel,ID);
  const posBtn=(i,p,def)=>`<button type="button" class="mrd-pos ${def?'is-def':''}" data-pos="${p}" data-mrd-action="image" data-mrd-arg="${E(sel.id+'~'+i+'~'+p)}" title="${E(L('Pos_'+p))}" aria-label="${E(L('Pos_'+p))}"><span></span></button>`;
  const imgRow=(im,i)=>{const on=shownImg.has(i),name=im.label||labelOf(im.ref,'journal',sel)||`#${i+1}`;return `<div class="mrd-img-row">${btn(on?'image-hide':'image',sel.id+'~'+i+(on?'':'~'+im.pos),name,on?'eye':'eye-slash',pressed(0,on),'mrd-img-name'+(on?' is-on':''))}<span class="mrd-pos-grid" role="group" aria-label="${E(L('ImagePos'))}">${IMAGE_POS.map(p=>posBtn(i,p,p===im.pos)).join('')}</span></div>`;};
  // Con grupos, cada grupo es plegable (abierto si tiene alguna imagen puesta); las que no tienen grupo van primero.
@@ -228,7 +246,7 @@ function render(){
  const chips=[...cfg.cues.map((c,i)=>cueBtn(!!soundInfo(c.sound,sel),sel.id+'~'+i,'cue~'+sel.id+'~'+i,c.label||find(c.sound,'sound',sel)?.name||'—',c.icon||'wave-square',isPlaying(c.sound,'fx',sel))),
   ...g.effects.map(e=>cueBtn(!!soundInfo(e.sound,sel),'g~'+e.id,'geffect~'+e.id,e.label||find(e.sound,'sound',sel)?.name||'—',e.icon||'wave-square',isPlaying(e.sound,'fx',sel))),
   btn('assign','cue~'+sel.id+'~new',L('AddEffect'),'plus','','mrd-chip mrd-add')].join('');
- bar.innerHTML=`<div class="mrd-head">${grip}${sceneMenu(list,sel)}<div class="mrd-grp">${btn('read',sel.id,L('Read'),'book-open')}${btn('activate',sel.id,L('Show'),'panorama','','is-primary')}</div><div class="mrd-grp mrd-secondary">${hasMusic?btn('music',sel.id,L(playing?'Resume':'Music'),'music'):btn('assign','music~'+sel.id,L('Music'),'music','aria-disabled="true"','mrd-off').replace(/title="[^"]*"/,`title="${E(L('Music')+' · '+noAudio)}"`)}${motifMenu}${btn('quiet',sel.id,L('Quiet'),'volume-low',pressed(0,m.quiet))}${btn('stop',sel.id,L('Stop'),'volume-xmark')}</div><div class="mrd-grp mrd-secondary">${btn('fit',sel.id,L('Fit'),'expand')}${figs}${moodsMenu}${images}${handouts}${notes}${mixMenu}</div>${collapse}</div><div class="mrd-cues">${chips}</div>`;
+ bar.innerHTML=`<div class="mrd-head">${grip}${sceneMenu(list,sel)}<div class="mrd-grp">${btn('read-toggle',sel.id,L('Read'),'book-open',pressed(0,presentationState(sel).reading),presentationState(sel).reading?'is-on':'')}${btn('activate',sel.id,L('Show'),'panorama','','is-primary')}</div><div class="mrd-grp mrd-secondary">${hasMusic?btn('music-toggle',sel.id,L(playing?'StopMusic':'Music'),'music',pressed(0,playing),playing?'is-on':''):btn('assign','music~'+sel.id,L('Music'),'music','aria-disabled="true"','mrd-off').replace(/title="[^"]*"/,`title="${E(L('Music')+' · '+noAudio)}"`)}${motifMenu}${btn('quiet',sel.id,L('Quiet'),'volume-low',pressed(0,m.quiet))}${btn('stop',sel.id,L('Stop'),'volume-xmark')}</div><div class="mrd-grp mrd-secondary">${btn('fit',sel.id,L('Fit'),'expand')}${figs}${moodsMenu}${images}${handouts}${notes}${mixMenu}</div>${collapse}</div><div class="mrd-cues">${chips}</div>`;
  for(const d of bar.querySelectorAll('details[data-menu]'))d.open=open.has(d.dataset.menu);
  const fl=bar.querySelector('.mrd-scene-filter');if(fl&&filterText)filterScenes(fl);
  for(const b of bar.querySelectorAll('.mrd-btn:not([title])')){const t=b.textContent.trim();if(t)b.title=t;}
@@ -322,7 +340,7 @@ async function commitSize(px){
 const fail=e=>{console.error(`${ID} | director`,e);ui.notifications.error(`${L('Error')} ${e?.message??''}`.trim());};
 export function setupDirector(){
  refresh();
- for(const h of ['controlToken','canvasReady','createTile','deleteTile','updateScene','createScene','deleteScene','updatePlaylist','updatePlaylistSound','createPlaylist','mrDireccion.packRegistered','mrDireccion.packImported'])Hooks.on(h,refresh);
+ for(const h of ['controlToken','canvasReady','createTile','updateTile','deleteTile','updateScene','createScene','deleteScene','updatePlaylist','updatePlaylistSound','createPlaylist','mrDireccion.packRegistered','mrDireccion.packImported','renderJournalSheet','closeJournalSheet','renderJournalEntrySheet','closeJournalEntrySheet'])Hooks.on(h,refresh);
  // Con el menú de ánimos abierto, que cuente bien tras cambiar o redibujar fichas (el vídeo se sabe al dibujarla).
  for(const h of ['updateToken','drawToken','createToken','deleteToken'])Hooks.on(h,()=>{if(bar?.querySelector('details[data-menu=moods][open]'))refresh();});
  // El volumen de lectura también se sincroniza cuando la escena arranca su música por enlace nativo.
