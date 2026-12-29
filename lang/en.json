@@ -330,5 +330,9 @@
  "MRDIR.Ed.MotifGroup": "Section",
  "MRDIR.Ed.NoGroup": "No section",
  "MRDIR.Ed.MotifGroupsHint": "Group motifs into sections (per PC, per mood, anything you like). Drag the ⠿ handle to reorder motifs or move them to another section; the bar shows them the same way.",
- "MRDIR.Ed.NewMotifGroup": "New section"
+ "MRDIR.Ed.NewMotifGroup": "New section",
+ "MRDIR.Set.DeckProTitle": "Development options · MR Direction",
+ "MRDIR.Set.DeckProName": "Development options",
+ "MRDIR.Set.DeckProLabel": "Configure MR Deck Pro",
+ "MRDIR.Set.DeckProHint": "Optional experimental feature: enable and pair the tactile controller in this world."
 }

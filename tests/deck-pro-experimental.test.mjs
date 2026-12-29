@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+const registrations=[],menus=[],hooks={},calls=[],timers=new Map();let seq=0,config={},isGM=true;
+const origSet=globalThis.setInterval,origClear=globalThis.clearInterval;
+globalThis.setInterval=(f)=>{const k=++seq;timers.set(k,f);return k;};globalThis.clearInterval=k=>timers.delete(k);
+globalThis.foundry={applications:{api:{ApplicationV2:class{async close(){}}}}};
+globalThis.Hooks={once:(k,f)=>hooks[k]=f,on:()=>{}};
+globalThis.location={hostname:'foundry.local',protocol:'http:'};
+globalThis.canvas={scene:{id:'s',name:'Escena',navName:'Escena',flags:{'mr-direccion':{}}}};
+const mod={active:true,api:{globalSettings:()=>({motifs:[],effects:[]}),sceneConfig:()=>({}),dispatch:async()=>{}}};
+globalThis.game={user:{get isGM(){return isGM}},world:{id:'test',title:'Test'},scenes:{contents:[],active:null},playlists:{contents:[]},modules:{get:()=>mod},settings:{register:(...x)=>registrations.push(x),registerMenu:(...x)=>menus.push(x),get:(mod,k)=>k==='deckProPrivateWorlds'?config:k==='mix'?{level:0.3}:null,set:async(_m,_k,v)=>{config=v;}}};
+globalThis.fetch=async (url,opt={})=>{calls.push({url,opt});return{ok:true,json:async()=>({ordenes:[]})}};
+const x=await import('../js/deck-pro-experimental.mjs');
+try {
+ hooks.init();assert.equal(registrations[0][0],'mr-direccion');assert.equal(registrations[0][2].scope,'client');assert.deepEqual(registrations[0][2].default,{});
+ assert.equal(menus[0][2].name,'MRDIR.Set.DeckProName');assert.equal(menus[0][2].restricted,true);
+ hooks.ready();assert.equal(timers.size,0);assert.equal(calls.length,0);
+ assert.equal(x.chooseEndpoint({mode:'auto'},{protocol:'https:',hostname:'foundry.example'}),'http://127.0.0.1:8765/api/deck-pro/foundry');
+ assert.equal(x.chooseEndpoint({mode:'auto'},{protocol:'http:',hostname:'foundry.local'}),'http://127.0.0.1:8765/api/deck-pro/foundry');
+ assert.equal(x.privateEndpoint('https://bad.example/api/deck-pro/foundry'),null);
+ assert.equal(x.privateEndpoint('http://192.168.10.20/api/deck-pro/foundry'),'http://192.168.10.20/api/deck-pro/foundry');
+ assert.equal(x.privateEndpoint('http://192.168.10.20/other'),null);
+ assert.equal(x.panelEndpoint('https://outside.example/deck-pro'),null);
+ assert.equal(x.chooseEndpoint({mode:'direct',panel:'http://192.168.10.20/deck-pro'}),'http://192.168.10.20/api/deck-pro/foundry');
+ assert.equal(x.chooseEndpoint({mode:'manual',url:'http://outside.example/api/deck-pro/foundry'}),null);
+ config={test:{enabled:true,mode:'auto'}};
+ isGM=false;x.startDeck();assert.equal(timers.size,0);
+ isGM=true;x.startDeck();await Promise.resolve();await Promise.resolve();
+ assert.equal(timers.size,2);assert(calls.some(c=>c.url.endsWith('/estado')));
+ const first=JSON.parse(calls.find(c=>c.url.endsWith('/estado')).opt.body);assert.equal(first.mundo,'Test');assert.equal(first.session.length,32);
+ let menu=new x.DeckExperimentalMenu();let html=await menu._renderHTML();assert(html.includes('Activar MR Deck Pro en esta partida'));assert(html.includes('Opciones de vinculación'));assert(html.includes('Ver código (Mac)'));
+ x.stopDeck();assert.equal(timers.size,0);assert(calls.some(c=>c.url.endsWith('/offline')));
+ const n=calls.length;config={};x.startDeck();assert.equal(timers.size,0);assert.equal(calls.length,n);
+ console.log('PASS MR Dirección: ámbito cliente, GM, menú restringido, desactivación por defecto, enlace automático y privado, activar/desactivar y desconexión.');
+}finally{globalThis.setInterval=origSet;globalThis.clearInterval=origClear}

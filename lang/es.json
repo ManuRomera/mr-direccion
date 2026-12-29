@@ -330,5 +330,9 @@
  "MRDIR.Ed.MotifGroup": "División",
  "MRDIR.Ed.NoGroup": "Sin división",
  "MRDIR.Ed.MotifGroupsHint": "Agrupa los motivos en divisiones (por pejota, por ánimo, por lo que quieras). Arrastra el asa ⠿ para ordenar los motivos o pasarlos a otra división; la barra los muestra igual.",
- "MRDIR.Ed.NewMotifGroup": "Nueva división"
+ "MRDIR.Ed.NewMotifGroup": "Nueva división",
+ "MRDIR.Set.DeckProTitle": "Opciones en desarrollo · MR Dirección",
+ "MRDIR.Set.DeckProName": "Opciones en desarrollo",
+ "MRDIR.Set.DeckProLabel": "Configurar MR Deck Pro",
+ "MRDIR.Set.DeckProHint": "Función experimental opcional: activa y vincula el mando táctil en esta partida."
 }

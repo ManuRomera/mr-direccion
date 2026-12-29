@@ -325,3 +325,9 @@ Release: tag `vX.Y.Z` → the workflow runs the tests, packages and uploads `mod
 
 ### 📜 Credits and licenses
 Code: MIT. Images and audio of the example pack: original work, CC BY 4.0 (credit Manu Romera). Bar design: *MR · The Throne of Thirst*. Made by [Manu Romera](https://github.com/ManuRomera).
+
+### Experimental: MR Deck Pro / MR Deck Pro experimental
+
+La versión beta integra un menú **Opciones en desarrollo** en Ajustes de MR Dirección. Es opcional, solo para el DJ, desactivado por defecto y configurado en el cliente por mundo. Requiere un servicio MR Deck Pro instalado por separado en la red privada (no incluido en el módulo). El modo automático usa el puente del ordenador en loopback; se puede especificar una URL privada del panel y del enlace. No contiene direcciones de una instalación concreta ni credenciales.
+
+The beta adds an optional **Development options** menu for the GM, disabled by default and stored locally per world. It requires a separately installed private MR Deck Pro companion service (not bundled). Automatic mode uses the computer's loopback bridge; private panel and bridge addresses are configurable. No installation-specific addresses or secrets are included.

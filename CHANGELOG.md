@@ -1,3 +1,9 @@
+## 0.19.1 — MR Deck Pro experimental (pre-release)
+
+- Nuevo menú de desarrollo, exclusivo para DJ, y activación local por mundo, desactivada por defecto. / New GM-only development menu and per-world client-side opt-in.
+- Enlace con un servicio privado MR Deck Pro configurado externamente, con opciones de vinculación, estado y desconexión. / Connect to a separately configured private companion service with pairing, status and disconnect.
+- No se incluyen credenciales ni infraestructura de una instalación determinada. / No credentials or installation-specific infrastructure are bundled.
+
 # Cambios · Changelog
 
 ## 0.19.0 (2026-12-23)

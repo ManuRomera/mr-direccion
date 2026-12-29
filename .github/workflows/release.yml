@@ -18,9 +18,15 @@ jobs:
           test "v$(node -p "require('./module.json').version")" = "${GITHUB_REF_NAME}"
       - name: Empaquetar
         run: node scripts/zip.mjs
+      - name: Canal de publicación
+        id: channel
+        run: |
+          echo "prerelease=$(node -p 'require("./module.json").flags?.experimentalRelease === true')" >> "$GITHUB_OUTPUT"
       - name: Publicar la release
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ steps.channel.outputs.prerelease == 'true' }}
+          make_latest: ${{ steps.channel.outputs.prerelease == 'true' && 'false' || 'true' }}
           files: |
             dist/module.json
             dist/mr-direccion-v*.zip

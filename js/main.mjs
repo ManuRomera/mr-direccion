@@ -1,3 +1,4 @@
+import './deck-pro-experimental.mjs';
 import {ID} from './store.mjs';
 import {registerSettings} from './settings.mjs';
 import {setupDirector,dispatch} from './director.mjs';
