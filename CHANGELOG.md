@@ -1,3 +1,9 @@
+## 0.19.3 — MR Deck Pro experimental: mezclador independiente
+
+- ES: nivel general, música y efectos por separado, sincronizados con la barra de MR Dirección. Los ajustes y macros antiguos siguen controlando música; los FX conservan su ganancia original.
+- EN: independent master/music/effects faders, synchronized with MR Dirección. Legacy settings and macros keep controlling music, FX retain their authored gain.
+- Sin dependencias del panel privado ni credenciales. / No private panel or credentials.
+
 ## 0.19.2 — MR Deck Pro experimental, revisión de mesa
 
 - ES: sincroniza todas las escenas visibles, aunque no estén en la navegación; conserva carpetas, orden de configuración y divisiones de motivos de la barra. Filtra los motivos por escena. Mejora la frecuencia de respuesta y confirma errores de ejecución. Permite vista previa DJ, lectura y cambio de escena.

@@ -30,9 +30,14 @@ try {
  isGM=false;x.startDeck();assert.equal(timers.size,0);
  isGM=true;x.startDeck();await Promise.resolve();await Promise.resolve();
  assert.equal(timers.size,2);assert(calls.some(c=>c.url.endsWith('/estado')));
- const first=JSON.parse(calls.find(c=>c.url.endsWith('/estado')).opt.body);assert.equal(first.mundo,'Test');assert.equal(first.session.length,32);assert.deepEqual(first.escenas.map(x=>x.id),['s','s2']);assert.equal(first.escenas[1].grupo,'Acto 2');assert.deepEqual(first.motivos.map(x=>x.id),['m2']);assert.equal(first.motivos[0].grupo,'g');assert.equal(first.gruposMotivos[0].label,'Acto');
+ const first=JSON.parse(calls.find(c=>c.url.endsWith('/estado')).opt.body);assert.equal(first.mundo,'Test');assert.equal(first.session.length,32);assert.deepEqual(first.escenas.map(x=>x.id),['s','s2']);assert.equal(first.escenas[1].grupo,'Acto 2');assert.deepEqual(first.motivos.map(x=>x.id),['m2']);assert.equal(first.motivos[0].grupo,'g');assert.equal(first.gruposMotivos[0].label,'Acto');assert.equal(first.musicLevel,.3);assert.equal(first.masterLevel,null);assert.equal(first.fxLevel,null);
  let menu=new x.DeckExperimentalMenu();let html=await menu._renderHTML();assert(html.includes('Activar MR Deck Pro en esta partida'));assert(html.includes('Opciones de vinculación'));assert(html.includes('Ver código (Mac)'));
  x.stopDeck();assert.equal(timers.size,0);assert(calls.some(c=>c.url.endsWith('/offline')));
+ await new Promise(r=>setImmediate(r));
+ mod.api.mix=()=>({level:.61,musicLevel:.61,masterLevel:.8,fxLevel:.2,quiet:true});
+ x.startDeck();await new Promise(r=>setImmediate(r));const recent=JSON.parse(calls.filter(c=>c.url.endsWith('/estado')).at(-1).opt.body);
+ assert.deepEqual([recent.level,recent.musicLevel,recent.masterLevel,recent.fxLevel,recent.quiet],[.61,.61,.8,.2,true]);
+ x.stopDeck();await new Promise(r=>setImmediate(r));assert.equal(timers.size,0);
  const n=calls.length;config={};x.startDeck();assert.equal(timers.size,0);assert.equal(calls.length,n);
  console.log('PASS MR Dirección: ámbito cliente, GM, menú restringido, desactivación por defecto, enlace automático y privado, activar/desactivar y desconexión.');
 }finally{globalThis.setInterval=origSet;globalThis.clearInterval=origClear}

@@ -1,8 +1,8 @@
 import {ID,globalSettings} from './store.mjs';
-import {audioVolume,fadeMs,ambientFor,crossfadePlan} from './core/crossfade.mjs';
+import {normalizeMix,channelGain,clampGain,fadeMs,ambientFor,crossfadePlan} from './core/crossfade.mjs';
 import {soundInfo,ensureManaged} from './refs.mjs';
 import {L} from './ui.mjs';
-export const mix=()=>game.settings.get(ID,'mix')??{level:.3,quiet:false};
+export const mix=()=>normalizeMix(game.settings.get(ID,'mix'));
 export function fadeSeconds(){const c=Number(game.settings.get(ID,'fade'));return c>0?c:(globalSettings().fade??3.5);}
 const channelPlaying=ch=>game.playlists.contents.flatMap(p=>p.sounds.contents).filter(s=>s.playing&&(!ch||s.getFlag(ID,'ch')===ch));
 /** Foundry bloquea el audio hasta el primer gesto: se espera a que se desbloquee (sin colgarse si no llega). */
@@ -14,7 +14,7 @@ async function unlocked(){
 }
 /** Fundido cruzado sin hueco: la entrante arranca sin await, las salientes paran a la vez y la entrante se rampa a mano. */
 async function crossfadeTo(sound){
- const pl=sound.parent,ms=fadeMs(fadeSeconds()),V=audioVolume(mix().level,mix().quiet);
+ const pl=sound.parent,ms=fadeMs(fadeSeconds()),V=channelGain(mix(),'music');
  const leaving=channelPlaying('music').filter(s=>s.id!==sound.id);
  const plan=crossfadePlan(leaving.map(s=>s.id),sound.id);
  await Promise.all(leaving.map(s=>s.update({fade:ms})));
@@ -43,20 +43,34 @@ export async function playEffect(ref,scene){
  if(!await unlocked())return false;
  const s=await ensureManaged(info,'fx');
  if(s.playing){await s.parent.stopSound(s);return true;} // pulsar un efecto que suena lo apaga (interruptor)
- await s.update({[`flags.${ID}.ch`]:'fx'});await s.parent.playSound(s);return true;
+ // Keep the original gain even after changing the master/FX fader, or replaying at zero.
+ const base=fxBaseVolume(s);
+ await s.update({[`flags.${ID}.ch`]:'fx',[`flags.${ID}.fxBaseVolume`]:base,volume:channelGain(mix(),'fx',base)});await s.parent.playSound(s);return true;
 }
 /** Al activar una escena con lista de reproducción enlazada, Foundry arranca esa pista a su manera: se para para no duplicarla. */
 export async function quiesceNative(scene){
  const pl=scene?.playlist;if(!pl)return;
  for(const s of pl.sounds.contents)if(s.playing&&!s.getFlag(ID,'ch'))await pl.stopSound(s);
 }
-export async function applyMix(level,quiet){
- await game.settings.set(ID,'mix',{level,quiet});
- const playing=channelPlaying('music');
- // Actualizar el volumen de un sonido que suena obliga a Foundry a crear su audio: antes hay que esperar al desbloqueo.
- if(!playing.length||!await unlocked())return;
- const v=audioVolume(level,quiet);
- for(const s of playing)await s.update({volume:v});
+/** Old managed FX have not been mixed before; use their existing authored gain on first touch. */
+const fxBaseVolume=s=>clampGain(s.getFlag(ID,'fxBaseVolume')??s.volume,.5);
+export async function applyMix(level,quiet,channels={}){
+ const old=mix(),next=normalizeMix({...old,...channels,level,quiet});
+ await game.settings.set(ID,'mix',next);
+ // Reapply an explicitly requested channel even when its fader value has not changed
+ // (e.g. retrying after audio unlock), but never rewrite the other independent channel.
+ const requestedMaster=Object.hasOwn(channels,'masterLevel'),requestedFx=Object.hasOwn(channels,'fxLevel');
+ const musicChanged=requestedMaster||!requestedFx||channelGain(old,'music')!==channelGain(next,'music');
+ const fxChanged=requestedMaster||requestedFx;
+ const music=musicChanged?channelPlaying('music'):[];
+ const fx=fxChanged?channelPlaying('fx'):[];
+ // Only touch channels receiving a different effective gain. Audio must be unlocked.
+ if((!music.length&&!fx.length)||!await unlocked())return;
+ for(const s of music)await s.update({volume:channelGain(next,'music')});
+ for(const s of fx){
+  const base=fxBaseVolume(s);
+  await s.update({volume:channelGain(next,'fx',base),[`flags.${ID}.fxBaseVolume`]:base});
+ }
 }
 export async function setAmbient(scene,key){
  const a=ambientFor(key);if(!a)return;

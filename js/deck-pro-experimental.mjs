@@ -82,7 +82,10 @@ function recopilarEstado() {
   const sc = canvas?.scene || game.scenes.active || null;
   const g = dir?.globalSettings?.() || { motifs: [], effects: [] };
   const cfg = (sc && dir?.sceneConfig?.(sc)) || {};
-  const mix = (game.modules.get(DIR)?.active ? game.settings.get(DIR, "mix") : null) || { level: 0.3, quiet: false };
+  const mix = dir?.mix?.() || (game.modules.get(DIR)?.active ? game.settings.get(DIR, "mix") : null) || { level: 0.3, quiet: false };
+  const gain=(n,fallback=null)=>typeof n==="number"&&Number.isFinite(n)?Math.min(1,Math.max(0,n)):fallback;
+  // Older MR Dirección installations support the historical music level only.
+  const musicLevel=gain(mix.level,.3),sharedChannels=typeof dir?.mix==="function";
 
   const playing = sonidosActivos();
   const musicPaths = new Set(playing.filter(s => s.flags?.[DIR]?.ch !== "fx").map(s => s.path));
@@ -140,7 +143,8 @@ function recopilarEstado() {
     imagenes,
     handouts,
     quiet: Boolean(mix.quiet),
-    level: Number.isFinite(Number(mix.level)) ? Number(mix.level) : 0.3,
+    level: musicLevel, musicLevel,
+    masterLevel: sharedChannels?gain(mix.masterLevel):null, fxLevel: sharedChannels?gain(mix.fxLevel):null,
     pausado: Boolean(game.paused),
     sonando: musicaSonando
   };
@@ -165,7 +169,7 @@ async function ejecutarOrden(ord,e){
  if(["music","motif","activate"].includes(action))await silenciarNativos();
  if(!active(e))return;
  const dir=game.modules.get(DIR)?.api;
- if(dir?.dispatch){const ok=await dir.dispatch(action,arg);if(ok===false)throw new Error("MR Dirección no pudo ejecutar esta acción");if(action==="activate"){const sc=game.scenes.get(arg);if(sc&&canvas?.scene?.id!==sc.id)await sc.view();}}
+ if(dir?.dispatch){if(["master-level","fx-level"].includes(action)&&typeof dir.mix!=="function")throw new Error("Actualiza MR Dirección para los canales de mezcla independientes");const command=action==="music-level"&&typeof dir.mix!=="function"?"level":action;const ok=await dir.dispatch(command,arg);if(ok===false)throw new Error("MR Dirección no pudo ejecutar esta acción");if(action==="activate"){const sc=game.scenes.get(arg);if(sc&&canvas?.scene?.id!==sc.id)await sc.view();}}
  else if(action==="activate"&&arg){const sc=game.scenes.get(arg);if(!sc)throw new Error("Escena no disponible");await sc.activate();}
  else throw new Error("MR Dirección no disponible");
 }
@@ -271,4 +275,5 @@ if(FIRST)Hooks.once("ready",()=>{
  if(game.modules.get(MOD)?.api)game.modules.get(MOD).api.deckProPrivate={start:startDeck,stop:stopDeck,status:()=>({...last})};
  if(setting().enabled)startDeck();
  for(const h of ["canvasReady","pauseGame","updatePlaylistSound","updateScene"])Hooks.on(h,()=>{if(active())enviarEstado();});
+ Hooks.on("updateSetting",d=>{if(active()&&d.key===DIR+".mix")enviarEstado();});
 });

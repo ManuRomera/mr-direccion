@@ -24,7 +24,7 @@ export function registerSettings(EditorMenu){
  S('tutorialOffered',{scope:'client',config:false,type:Boolean,default:false});
  S('global',{scope:'world',config:false,type:Object,default:{},onChange:()=>renderMarkers()});
  S('videosPaused',{scope:'world',config:false,type:Boolean,default:false,onChange:()=>{applyPauseAll();refreshDirector();}});
- S('mix',{scope:'world',config:false,type:Object,default:{level:.3,quiet:false}});
+ S('mix',{scope:'world',config:false,type:Object,default:{level:.3,musicLevel:.3,masterLevel:1,fxLevel:1,quiet:false}});
  S('figures',{scope:'world',config:false,type:Object,default:DEFAULT_FIGURES});
  S('markerState',{scope:'world',config:false,type:Object,default:{milestones:{},clocks:{}},onChange:()=>renderMarkers()});
  game.settings.registerMenu(ID,'editor',{name:'MRDIR.Set.Editor',label:'MRDIR.Set.EditorLabel',hint:'MRDIR.Set.EditorHint',icon:'fa-solid fa-pen-ruler',type:EditorMenu,restricted:true});
