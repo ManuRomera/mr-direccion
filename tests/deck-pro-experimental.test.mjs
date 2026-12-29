@@ -22,11 +22,15 @@ try {
  assert.equal(x.panelEndpoint('https://outside.example/deck-pro'),null);
  assert.equal(x.chooseEndpoint({mode:'direct',panel:'http://192.168.10.20/deck-pro'}),'http://192.168.10.20/api/deck-pro/foundry');
  assert.equal(x.chooseEndpoint({mode:'manual',url:'http://outside.example/api/deck-pro/foundry'}),null);
+ const second={id:'s2',name:'Escena no navegable',sort:4,navigation:false,folder:{id:'f',name:'Acto 2',ancestors:[]}};
+ game.scenes.contents=[canvas.scene,second];
+ mod.api.globalSettings=()=>({motifs:[{id:'m1',label:'Uno',group:'g',music:{src:'one.ogg'}},{id:'m2',label:'Dos',group:'g',music:{src:'two.ogg'}}],motifGroups:[{id:'g',label:'Acto'}],effects:[]});
+ mod.api.sceneConfig=s=>s.id==='s'?{order:1,motifs:['m2']}:s.id==='s2'?{order:2}:null;
  config={test:{enabled:true,mode:'auto'}};
  isGM=false;x.startDeck();assert.equal(timers.size,0);
  isGM=true;x.startDeck();await Promise.resolve();await Promise.resolve();
  assert.equal(timers.size,2);assert(calls.some(c=>c.url.endsWith('/estado')));
- const first=JSON.parse(calls.find(c=>c.url.endsWith('/estado')).opt.body);assert.equal(first.mundo,'Test');assert.equal(first.session.length,32);
+ const first=JSON.parse(calls.find(c=>c.url.endsWith('/estado')).opt.body);assert.equal(first.mundo,'Test');assert.equal(first.session.length,32);assert.deepEqual(first.escenas.map(x=>x.id),['s','s2']);assert.equal(first.escenas[1].grupo,'Acto 2');assert.deepEqual(first.motivos.map(x=>x.id),['m2']);assert.equal(first.motivos[0].grupo,'g');assert.equal(first.gruposMotivos[0].label,'Acto');
  let menu=new x.DeckExperimentalMenu();let html=await menu._renderHTML();assert(html.includes('Activar MR Deck Pro en esta partida'));assert(html.includes('Opciones de vinculación'));assert(html.includes('Ver código (Mac)'));
  x.stopDeck();assert.equal(timers.size,0);assert(calls.some(c=>c.url.endsWith('/offline')));
  const n=calls.length;config={};x.startDeck();assert.equal(timers.size,0);assert.equal(calls.length,n);

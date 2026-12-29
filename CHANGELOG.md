@@ -1,3 +1,9 @@
+## 0.19.2 — MR Deck Pro experimental, revisión de mesa
+
+- ES: sincroniza todas las escenas visibles, aunque no estén en la navegación; conserva carpetas, orden de configuración y divisiones de motivos de la barra. Filtra los motivos por escena. Mejora la frecuencia de respuesta y confirma errores de ejecución. Permite vista previa DJ, lectura y cambio de escena.
+- EN: synchronizes visible scenes even outside the navigation bar, preserving folders, scene order and motif groups; filters motifs per scene. Faster polling and execution error feedback. GM preview, read and scene switching.
+- Requiere el panel/puente experimental compatible; no incluye el panel privado ni credenciales. / Requires the compatible experimental companion; no private panel or credentials included.
+
 ## 0.19.1 — MR Deck Pro experimental (pre-release)
 
 - Nuevo menú de desarrollo, exclusivo para DJ, y activación local por mundo, desactivada por defecto. / New GM-only development menu and per-world client-side opt-in.

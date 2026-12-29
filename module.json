@@ -2,7 +2,7 @@
  "id": "mr-direccion",
  "title": "MR- Dirección",
  "description": "Barra de dirección de escena para cualquier sistema de Foundry VTT: lectura, música con fundido cruzado y motivos, efectos, figuras con perspectiva, ayudas y marcadores de partida, configurables por escena con un editor para el GM. · Scene direction bar for any Foundry VTT system: read-aloud, crossfaded music and motifs, effects, figures in perspective, handouts and game markers, configured per scene with a GM editor.",
- "version": "0.19.1",
+ "version": "0.19.2",
  "authors": [
   {
    "name": "Manu Romera",
@@ -32,11 +32,11 @@
   }
  ],
  "url": "https://github.com/ManuRomera/mr-direccion",
- "manifest": "https://github.com/ManuRomera/mr-direccion/releases/download/v0.19.1/module.json",
- "download": "https://github.com/ManuRomera/mr-direccion/releases/download/v0.19.1/mr-direccion-v0.19.1.zip",
- "readme": "https://github.com/ManuRomera/mr-direccion/blob/v0.19.1/README.md",
+ "manifest": "https://github.com/ManuRomera/mr-direccion/releases/download/v0.19.2/module.json",
+ "download": "https://github.com/ManuRomera/mr-direccion/releases/download/v0.19.2/mr-direccion-v0.19.2.zip",
+ "readme": "https://github.com/ManuRomera/mr-direccion/blob/v0.19.2/README.md",
  "bugs": "https://github.com/ManuRomera/mr-direccion/issues",
- "changelog": "https://github.com/ManuRomera/mr-direccion/blob/v0.19.1/CHANGELOG.md",
+ "changelog": "https://github.com/ManuRomera/mr-direccion/blob/v0.19.2/CHANGELOG.md",
  "license": "LICENSE",
  "flags": {
   "hasPacks": false,

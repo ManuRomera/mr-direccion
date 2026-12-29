@@ -3,7 +3,7 @@ const MOD="mr-direccion", DIR=MOD, KEY="deckProPrivateWorlds";
 const LOOPBACK="http://127.0.0.1:8765", CODE=LOOPBACK+"/vinculacion";
 const FIRST=!globalThis.__MRD_DECK_PRO_PRIVATE__;
 globalThis.__MRD_DECK_PRO_PRIVATE__=true;
-let session="", heartbeat=null, pollTimer=null, epoch=0, polling=false, controller=null;
+let session="", heartbeat=null, pollTimer=null, epoch=0, polling=false, sending=false, stateDirty=false, controller=null;
 let last={status:"desactivado",detail:"Activa el mando en esta partida."};
 let menu=null;
 const GM=()=>Boolean(game.user?.isGM);
@@ -89,19 +89,23 @@ function recopilarEstado() {
   const fxPaths = new Set(playing.filter(s => s.flags?.[DIR]?.ch === "fx").map(s => s.path));
   const musicaSonando = playing.filter(s => s.flags?.[DIR]?.ch !== "fx").map(s => s.name);
 
-  const escenas = game.scenes.contents
-    .filter(s => s.navigation || s.active || s.id === sc?.id)
-    .slice(0, 150)
-    .map(s => ({ id: s.id, nombre: s.navName || s.name, activa: s.active, vista: s.id === sc?.id }));
+  // The navigation ribbon contains only some scenes. Use actual MR config order,
+  // plus other scenes, with folders and hidden-scene preferences matching the bar.
+  const hidden=game.settings.get(DIR,"hidden")||{},showHidden=game.settings.get(DIR,"showHiddenScenes")===true;
+  const rows=game.scenes.contents.map(s=>({s,c:dir?.sceneConfig?.(s)}));
+  const folderPath=s=>[...(s.folder?.ancestors||[])].reverse().concat(s.folder?[s.folder]:[]);
+  const visible=({s})=>s.id===sc?.id||s.active||showHidden||(!(hidden.scenes||[]).includes(s.id)&&!folderPath(s).some(f=>(hidden.folders||[]).includes(f.id)));
+  const escenas=rows.filter(visible).sort((a,b)=>(a.c?.order??100000)-(b.c?.order??100000)||(a.s.sort??0)-(b.s.sort??0)||a.s.name.localeCompare(b.s.name)).slice(0,200)
+    .map(({s})=>({id:s.id,nombre:s.name,activa:s.active,vista:s.id===sc?.id,grupo:folderPath(s).map(f=>f.name).join(" / "),configurada:!!dir?.sceneConfig?.(s)}));
 
   const pathEscena = resolverPathSonido(cfg.music);
   const motivos = (g.motifs || [])
-    .filter(m => m.music)
+    .filter(m => m.music && (cfg.motifs==null||cfg.motifs.includes(m.id)))
     .map(m => {
       const p = resolverPathSonido(m.music);
-      return { id: m.id, label: m.label || m.id, activo: Boolean(p && musicPaths.has(p)) };
+      return { id: m.id, label: m.label || m.id, grupo: m.group||"", activo: Boolean(p && musicPaths.has(p)) };
     });
-
+  const gruposMotivos=(g.motifGroups||[]).map(x=>({id:x.id,label:x.label}));
   const efectosGlobales = (g.effects || [])
     .filter(e => e.sound)
     .map(e => {
@@ -127,8 +131,10 @@ function recopilarEstado() {
     tieneMusicaEscena: Boolean(cfg.music),
     musicaEscenaActiva: Boolean(pathEscena && musicPaths.has(pathEscena)),
     tieneFiguras: Boolean(cfg.figures?.length),
+    tieneLectura: Boolean(cfg.reading),
     escenas,
     motivos,
+    gruposMotivos,
     efectosGlobales,
     efectosEscena,
     imagenes,
@@ -142,12 +148,14 @@ function recopilarEstado() {
 
 async function enviarEstado(e=epoch){
  if(!active(e))return false;
+ if(sending){stateDirty=true;return true;}
+ sending=true;
  try{
   await req("/estado",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(recopilarEstado())},e);
   if(active(e))updateStatus("conectado","Partida conectada al panel MR Deck Pro.");return true;
  }catch(err){
   if(active(e))updateStatus("sin conexión",String(err?.message||err));return false;
- }
+ }finally{sending=false;if(stateDirty){stateDirty=false;if(active(e))queueMicrotask(()=>enviarEstado(e));}}
 }
 async function ejecutarOrden(ord,e){
  if(!active(e))return;
@@ -157,7 +165,7 @@ async function ejecutarOrden(ord,e){
  if(["music","motif","activate"].includes(action))await silenciarNativos();
  if(!active(e))return;
  const dir=game.modules.get(DIR)?.api;
- if(dir?.dispatch)await dir.dispatch(action,arg);
+ if(dir?.dispatch){const ok=await dir.dispatch(action,arg);if(ok===false)throw new Error("MR Dirección no pudo ejecutar esta acción");if(action==="activate"){const sc=game.scenes.get(arg);if(sc&&canvas?.scene?.id!==sc.id)await sc.view();}}
  else if(action==="activate"&&arg){const sc=game.scenes.get(arg);if(!sc)throw new Error("Escena no disponible");await sc.activate();}
  else throw new Error("MR Dirección no disponible");
 }
@@ -190,7 +198,7 @@ export function startDeck(){
  session=newSession();const e=++epoch;controller=new AbortController();
  updateStatus("conectando","Comprobando enlace…");
  enviarEstado(e).then(()=>recogerOrdenes(e));
- heartbeat=setInterval(()=>enviarEstado(e),2000);pollTimer=setInterval(()=>recogerOrdenes(e),650);
+ heartbeat=setInterval(()=>enviarEstado(e),1000);pollTimer=setInterval(()=>recogerOrdenes(e),300);
 }
 async function saveConfig(v){
  if(!GM()||!worldKey())throw new Error("Solo el DJ puede configurar esta opción.");
